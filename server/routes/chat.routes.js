@@ -1,5 +1,6 @@
 const express = require("express");
 const { getBotReply } = require("../services/llm.service");
+const { buildMessages } = require("../services/buildMessages.ts");
 
 const router = express.Router();
 
@@ -11,7 +12,7 @@ router.post("/", async (req, res) => {
   }
 
   try {
-    const reply = await getBotReply([{ role: "user", content: message }]);
+    const reply = await getBotReply(buildMessages([], message));
     res.json({ reply });
   } catch (err) {
     console.error("Chat error:", err.message);
