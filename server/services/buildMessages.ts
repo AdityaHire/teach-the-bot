@@ -1,5 +1,5 @@
 export interface ChatMessage {
-  role: "user" | "assistant";
+  role: "system" | "user" | "assistant";
   content: string;
 }
 
@@ -8,4 +8,11 @@ export function buildMessages(
   userText: string
 ): ChatMessage[] {
   return [...history, { role: "user", content: userText }];
+}
+
+export function withSystem(
+  prompt: string,
+  messages: ChatMessage[]
+): ChatMessage[] {
+  return [{ role: "system", content: prompt }, ...messages];
 }

@@ -1,10 +1,6 @@
-const SYSTEM_PROMPT = require("../config/prompt");
-
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
 async function getBotReply(messages) {
-  const system = { role: "system", content: SYSTEM_PROMPT };
-
   const res = await fetch(GROQ_URL, {
     method: "POST",
     headers: {
@@ -13,7 +9,7 @@ async function getBotReply(messages) {
     },
     body: JSON.stringify({
       model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
-      messages: [system, ...messages],
+      messages,
     }),
   });
 
