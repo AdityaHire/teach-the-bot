@@ -11,6 +11,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/chat", chatRoutes);
+app.use("/api/sessions", require("./routes/session.routes"));
 app.use("/health", healthRoutes);
 
 module.exports = app;
