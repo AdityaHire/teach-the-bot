@@ -2,6 +2,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const Session = require("../models/Session");
 const { getBotReply } = require("../services/llm.service");
+const { scoreSession } = require("../services/score.service");
 const { BEGINNER_PROMPT } = require("../prompts/beginner.ts");
 
 const router = express.Router();
@@ -25,6 +26,9 @@ router.post("/", async (req, res, next) => {
 
     const session = await Session.findById(sessionId).lean();
     if (!session) return res.status(404).json({ error: "not found" });
+    if (session.result) {
+      return res.status(409).json({ error: "session already ended" });
+    }
 
     const history = session.messages.map(({ role, content }) => ({
       role,
@@ -66,6 +70,45 @@ router.post("/", async (req, res, next) => {
     if (!saved) return res.status(404).json({ error: "not found" });
 
     res.json({ reply });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/end", async (req, res, next) => {
+  try {
+    const { sessionId } = req.body ?? {};
+    if (!mongoose.isValidObjectId(sessionId)) {
+      return res.status(400).json({ error: "invalid session id" });
+    }
+
+    const session = await Session.findById(sessionId).lean();
+    if (!session) return res.status(404).json({ error: "not found" });
+    if (session.result) return res.json({ result: session.result });
+    if (!session.messages.some((m) => m.role === "user")) {
+      return res.status(400).json({ error: "nothing to score yet" });
+    }
+
+    const result = await scoreSession(
+      session.topic,
+      session.messages,
+      getBotReply
+    );
+    if (!result) {
+      return res.status(502).json({ error: "could not score this session" });
+    }
+
+    const saved = await Session.findOneAndUpdate(
+      { _id: sessionId, result: { $exists: false } },
+      { $set: { result } },
+      { runValidators: true, new: true }
+    );
+    if (!saved) {
+      const latest = await Session.findById(sessionId).lean();
+      if (latest?.result) return res.json({ result: latest.result });
+      return res.status(404).json({ error: "not found" });
+    }
+    res.json({ result });
   } catch (err) {
     next(err);
   }

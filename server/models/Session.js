@@ -8,10 +8,20 @@ const messageSchema = new mongoose.Schema(
   { _id: false, timestamps: { createdAt: true, updatedAt: false } }
 );
 
+const resultSchema = new mongoose.Schema(
+  {
+    score: { type: Number, required: true, min: 0, max: 10 },
+    strong: { type: [String], default: [] },
+    gaps: { type: [String], default: [] },
+  },
+  { _id: false }
+);
+
 const sessionSchema = new mongoose.Schema(
   {
     topic: { type: String, required: true, trim: true, maxlength: 100 },
     messages: { type: [messageSchema], default: [] },
+    result: { type: resultSchema, default: undefined },
   },
   { timestamps: true }
 );
