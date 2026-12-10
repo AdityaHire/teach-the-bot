@@ -1,6 +1,7 @@
 const express = require("express");
 const chatRoutes = require("./routes/chat.routes");
 const healthRoutes = require("./routes/health.routes");
+const authRoutes = require("./routes/auth.routes");
 
 const app = express();
 
@@ -12,6 +13,7 @@ app.get("/", (req, res) => {
 
 app.use("/api/chat", chatRoutes);
 app.use("/api/sessions", require("./routes/session.routes"));
+app.use("/api/auth", authRoutes);
 app.use("/health", healthRoutes);
 
 module.exports = app;
