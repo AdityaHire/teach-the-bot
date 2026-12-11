@@ -12,6 +12,7 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
     create: Session.create,
     findById: Session.findById,
     findByIdAndUpdate: Session.findByIdAndUpdate,
+    findOneAndUpdate: Session.findOneAndUpdate,
     getBotReply: llmService.getBotReply,
   };
   let session = null;
@@ -28,6 +29,12 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
   Session.findByIdAndUpdate = async (id, update) => {
     if (id !== sessionId || !session) return null;
     session.messages.push(...update.$push.messages.$each);
+    return session;
+  };
+  Session.findOneAndUpdate = async (filter, update) => {
+    if (filter._id !== sessionId || !session) return null;
+    if (session.result) return null;
+    session.result = update.$set.result;
     return session;
   };
   llmService.getBotReply = async (messages) => {
@@ -47,6 +54,7 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
       create: originalMethods.create,
       findById: originalMethods.findById,
       findByIdAndUpdate: originalMethods.findByIdAndUpdate,
+      findOneAndUpdate: originalMethods.findOneAndUpdate,
     });
     llmService.getBotReply = originalMethods.getBotReply;
   });
@@ -131,4 +139,40 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
   });
   assert.equal(oversizedReplyResponse.status, 502);
   assert.equal(session.messages.length, 4);
+
+  assert.equal((await request("/api/chat/end", "POST", {})).status, 400);
+  assert.equal(
+    (
+      await request("/api/chat/end", "POST", {
+        sessionId: missingSessionId,
+      })
+    ).status,
+    404
+  );
+
+  nextReply =
+    '{"score": 7, "strong": ["Clear explanation"], "gaps": ["Add an example"]}';
+  const endResponse = await request("/api/chat/end", "POST", { sessionId });
+  assert.equal(endResponse.status, 200);
+  assert.deepEqual((await endResponse.json()).result, {
+    score: 7,
+    strong: ["Clear explanation"],
+    gaps: ["Add an example"],
+  });
+
+  const repeatedEndResponse = await request("/api/chat/end", "POST", {
+    sessionId,
+  });
+  assert.equal(repeatedEndResponse.status, 200);
+  assert.equal((await repeatedEndResponse.json()).result.score, 7);
+
+  assert.equal(
+    (
+      await request("/api/chat", "POST", {
+        sessionId,
+        message: "Should be rejected after ending.",
+      })
+    ).status,
+    409
+  );
 });
