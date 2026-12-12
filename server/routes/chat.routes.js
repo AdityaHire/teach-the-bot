@@ -4,6 +4,7 @@ const Session = require("../models/Session");
 const { getBotReply } = require("../services/llm.service");
 const { scoreSession } = require("../services/score.service");
 const { BEGINNER_PROMPT } = require("../prompts/beginner.ts");
+const { wrap } = require("../utils/wrap");
 
 const router = express.Router();
 
@@ -32,12 +33,12 @@ router.post("/", async (req, res, next) => {
 
     const history = session.messages.map(({ role, content }) => ({
       role,
-      content,
+      content: role === "user" ? wrap(content) : content,
     }));
     const messages = [
       { role: "system", content: BEGINNER_PROMPT },
       ...history,
-      { role: "user", content: text },
+      { role: "user", content: wrap(text) },
     ];
 
     let reply;
