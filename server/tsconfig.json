@@ -5,6 +5,7 @@
     "strict": true,
     "outDir": "dist",
     "esModuleInterop": true,
+    "allowImportingTsExtensions": true,
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true
   },

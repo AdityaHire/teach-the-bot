@@ -20,6 +20,13 @@ const resultSchema = new mongoose.Schema(
 const sessionSchema = new mongoose.Schema(
   {
     topic: { type: String, required: true, trim: true, maxlength: 100 },
+    persona: {
+      type: String,
+      enum: ["curious", "skeptic", "sleepy"],
+      default: "curious",
+    },
+    summary: { type: String, default: "" },
+    summarizedCount: { type: Number, default: 0 },
     messages: { type: [messageSchema], default: [] },
     result: { type: resultSchema, default: undefined },
   },
