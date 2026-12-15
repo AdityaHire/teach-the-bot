@@ -2,17 +2,27 @@ const assert = require("node:assert/strict");
 const http = require("node:http");
 const { once } = require("node:events");
 const { test } = require("node:test");
+const jwt = require("jsonwebtoken");
 const Session = require("../models/Session");
 const llmService = require("../services/llm.service");
 const { wrap } = require("../utils/wrap");
 
 test("sessions can be created, reloaded, and used to persist chat turns", async (t) => {
+  const originalChatRateLimit = process.env.CHAT_RATE_LIMIT;
+  process.env.CHAT_RATE_LIMIT = "100";
   const sessionId = "507f1f77bcf86cd799439011";
   const missingSessionId = "507f1f77bcf86cd799439012";
+  const ownerId = "507f1f77bcf86cd799439013";
+  const otherUserId = "507f1f77bcf86cd799439014";
+  const jwtSecret = "session-persistence-test-secret";
+  const originalJwtSecret = process.env.JWT_SECRET;
+  process.env.JWT_SECRET = jwtSecret;
+  const ownerToken = jwt.sign({ id: ownerId }, jwtSecret);
+  const otherUserToken = jwt.sign({ id: otherUserId }, jwtSecret);
   const originalMethods = {
     create: Session.create,
-    findById: Session.findById,
-    findByIdAndUpdate: Session.findByIdAndUpdate,
+    find: Session.find,
+    findOne: Session.findOne,
     findOneAndUpdate: Session.findOneAndUpdate,
     getBotReply: llmService.getBotReply,
   };
@@ -22,11 +32,12 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
   let summaryCalls = 0;
   let nextReply = "A closure remembers scope.";
 
-  Session.create = async ({ topic, persona }) => {
+  Session.create = async ({ topic, persona, user }) => {
     session = {
       _id: sessionId,
       topic,
       persona: persona ?? "curious",
+      user,
       summary: "",
       summarizedCount: 0,
       messages: [],
@@ -34,20 +45,43 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
     };
     return session;
   };
-  Session.findById = (id) => {
-    const found = id === sessionId && session ? session : null;
+  Session.find = (filter) => ({
+    sort: (sort) => {
+      assert.deepEqual(sort, { createdAt: -1 });
+      return {
+        select: async (fields) => {
+          assert.equal(fields, "topic persona createdAt");
+          return session && filter.user === session.user
+            ? [
+                {
+                  _id: session._id,
+                  topic: session.topic,
+                  persona: session.persona,
+                  createdAt: new Date("2026-01-01T00:00:00.000Z"),
+                },
+              ]
+            : [];
+        },
+      };
+    },
+  });
+  Session.findOne = (filter) => {
+    const found =
+      session &&
+      String(filter._id) === String(session._id) &&
+      String(filter.user) === String(session.user)
+        ? session
+        : null;
     return {
-      lean: async () => (found ? { ...found } : null),
+      lean: async () =>
+        found ? { ...found, messages: [...found.messages] } : null,
       then: (resolve, reject) => Promise.resolve(found).then(resolve, reject),
     };
   };
-  Session.findByIdAndUpdate = async (id, update) => {
-    if (id !== sessionId || !session) return null;
-    session.messages.push(...update.$push.messages.$each);
-    return session;
-  };
   Session.findOneAndUpdate = async (filter, update) => {
-    if (filter._id !== sessionId || !session) return null;
+    if (filter._id !== sessionId || !session || filter.user !== session.user) {
+      return null;
+    }
     if (session.result) return null;
     session.result = update.$set.result;
     return session;
@@ -72,21 +106,43 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
     });
     Object.assign(Session, {
       create: originalMethods.create,
-      findById: originalMethods.findById,
-      findByIdAndUpdate: originalMethods.findByIdAndUpdate,
+      find: originalMethods.find,
+      findOne: originalMethods.findOne,
       findOneAndUpdate: originalMethods.findOneAndUpdate,
     });
     llmService.getBotReply = originalMethods.getBotReply;
+    if (originalJwtSecret === undefined) {
+      delete process.env.JWT_SECRET;
+    } else {
+      process.env.JWT_SECRET = originalJwtSecret;
+    }
+    if (originalChatRateLimit === undefined) {
+      delete process.env.CHAT_RATE_LIMIT;
+    } else {
+      process.env.CHAT_RATE_LIMIT = originalChatRateLimit;
+    }
   });
 
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
-  const request = (path, method, body) =>
-    fetch(`${baseUrl}${path}`, {
+  const request = (path, method, body, token = ownerToken) => {
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers.Cookie = `token=${token}`;
+    return fetch(`${baseUrl}${path}`, {
       method,
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
+  };
 
+  assert.equal(
+    (await request("/api/sessions", "GET", undefined, null)).status,
+    401
+  );
+  assert.equal(
+    (await request("/api/sessions", "GET", undefined, "not-a-jwt")).status,
+    401
+  );
+  assert.equal((await request("/api/chat", "POST", {}, null)).status, 401);
   assert.equal((await request("/api/sessions", "POST", {})).status, 400);
   assert.equal(
     (
@@ -113,6 +169,50 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
   assert.equal(createResponse.status, 201);
   assert.equal((await createResponse.json()).session._id, sessionId);
   assert.equal(session.persona, "skeptic");
+  assert.equal(session.user, ownerId);
+
+  const listResponse = await request("/api/sessions", "GET");
+  assert.equal(listResponse.status, 200);
+  const listedSessions = await listResponse.json();
+  assert.equal(listedSessions.length, 1);
+  assert.equal(listedSessions[0]._id, sessionId);
+
+  const otherUserListResponse = await request(
+    "/api/sessions",
+    "GET",
+    undefined,
+    otherUserToken
+  );
+  assert.equal(otherUserListResponse.status, 200);
+  assert.deepEqual(await otherUserListResponse.json(), []);
+
+  assert.equal(
+    (
+      await request(
+        `/api/sessions/${sessionId}`,
+        "GET",
+        undefined,
+        otherUserToken
+      )
+    ).status,
+    404
+  );
+  assert.equal(
+    (
+      await request(
+        "/api/chat",
+        "POST",
+        { sessionId, message: "Not your session." },
+        otherUserToken
+      )
+    ).status,
+    404
+  );
+  assert.equal(
+    (await request("/api/chat/end", "POST", { sessionId }, otherUserToken))
+      .status,
+    404
+  );
 
   assert.equal((await request("/api/sessions/123", "GET")).status, 400);
   assert.equal(

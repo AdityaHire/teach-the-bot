@@ -30,7 +30,10 @@ router.post("/", async (req, res, next) => {
       return res.status(400).json({ error: "message is too long" });
     }
 
-    const session = await Session.findById(sessionId);
+    const session = await Session.findOne({
+      _id: sessionId,
+      user: req.user.id,
+    });
     if (!session) return res.status(404).json({ error: "not found" });
     if (session.result) {
       return res.status(409).json({ error: "session already ended" });
@@ -97,7 +100,10 @@ router.post("/end", async (req, res, next) => {
       return res.status(400).json({ error: "invalid session id" });
     }
 
-    const session = await Session.findById(sessionId).lean();
+    const session = await Session.findOne({
+      _id: sessionId,
+      user: req.user.id,
+    }).lean();
     if (!session) return res.status(404).json({ error: "not found" });
     if (session.result) return res.json({ result: session.result });
     if (!session.messages.some((m) => m.role === "user")) {
@@ -114,12 +120,19 @@ router.post("/end", async (req, res, next) => {
     }
 
     const saved = await Session.findOneAndUpdate(
-      { _id: sessionId, result: { $exists: false } },
+      {
+        _id: sessionId,
+        user: req.user.id,
+        result: { $exists: false },
+      },
       { $set: { result } },
       { runValidators: true, new: true }
     );
     if (!saved) {
-      const latest = await Session.findById(sessionId).lean();
+      const latest = await Session.findOne({
+        _id: sessionId,
+        user: req.user.id,
+      }).lean();
       if (latest?.result) return res.json({ result: latest.result });
       return res.status(404).json({ error: "not found" });
     }

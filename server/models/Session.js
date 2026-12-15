@@ -19,6 +19,12 @@ const resultSchema = new mongoose.Schema(
 
 const sessionSchema = new mongoose.Schema(
   {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
     topic: { type: String, required: true, trim: true, maxlength: 100 },
     persona: {
       type: String,

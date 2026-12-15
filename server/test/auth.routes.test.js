@@ -4,6 +4,7 @@ const { once } = require("node:events");
 const { test } = require("node:test");
 const bcrypt = require("bcrypt");
 const User = require("../models/User");
+process.env.AUTH_RATE_LIMIT = "100";
 
 test("signup validates input and stores only bcrypt hashes", async (t) => {
   const originalCreate = User.create;
