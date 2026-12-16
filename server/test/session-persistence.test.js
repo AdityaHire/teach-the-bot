@@ -236,7 +236,7 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
 
   const firstChatResponse = await request("/api/chat", "POST", {
     sessionId,
-    message: "A closure remembers scope.",
+    message: "  A closure remembers scope.  ",
   });
   assert.equal(firstChatResponse.status, 200);
   assert.equal((await firstChatResponse.json()).reply, nextReply);

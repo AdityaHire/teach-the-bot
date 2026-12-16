@@ -42,16 +42,53 @@ test("signup validates input and stores only bcrypt hashes", async (t) => {
     });
 
   assert.equal((await request()).status, 400);
-  assert.equal((await request({ email: "abc", password: "password" })).status, 400);
-  assert.equal((await request({ email: "abc@example.com", password: "short" })).status, 400);
   assert.equal(
-    (await request({ email: "abc@example.com", password: "x".repeat(73) })).status,
+    (await request({ email: "abc", password: "password" })).status,
     400
   );
   assert.equal(
     (
       await request({
-        email: { "$gt": "" },
+        email: "abc@example.com",
+        password: "short",
+      })
+    ).status,
+    400
+  );
+  const invalid = await request({ email: "nope", password: "123" });
+  assert.equal(invalid.status, 400);
+  assert.deepEqual(await invalid.json(), {
+    error: "Validation failed",
+    details: [
+      { field: "email", message: "Enter a valid email" },
+      {
+        field: "password",
+        message: "Password must be at least 8 characters",
+      },
+    ],
+  });
+  assert.equal(
+    (
+      await request({
+        email: "abc@example.com",
+        password: "x".repeat(73),
+      })
+    ).status,
+    400
+  );
+  const oversizedUtf8Password = await request({
+    email: "abc@example.com",
+    password: "€".repeat(25),
+  });
+  assert.equal(oversizedUtf8Password.status, 400);
+  assert.deepEqual((await oversizedUtf8Password.json()).details[0], {
+    field: "password",
+    message: "Password is too long",
+  });
+  assert.equal(
+    (
+      await request({
+        email: { $gt: "" },
         password: "valid-password",
       })
     ).status,
@@ -126,6 +163,13 @@ test("login and logout use a secure httpOnly JWT cookie", async (t) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
+
+  const invalidLogin = await login({ email: "nope", password: "" });
+  assert.equal(invalidLogin.status, 400);
+  assert.deepEqual((await invalidLogin.json()).details, [
+    { field: "email", message: "Enter a valid email" },
+    { field: "password", message: "Password is required" },
+  ]);
 
   const wrongPassword = await login({
     email: "demo@example.com",

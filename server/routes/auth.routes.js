@@ -2,10 +2,11 @@ const express = require("express");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const validate = require("../middleware/validate");
+const { signupSchema, loginSchema } = require("../validation/auth.schema");
 
 const router = express.Router();
 const COST = 12;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const cookieOptions = {
   httpOnly: true,
   sameSite: "lax",
@@ -14,38 +15,11 @@ const cookieOptions = {
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
 
-function validateSignup(body) {
-  const { email, password } = body || {};
-  if (typeof email !== "string" || typeof password !== "string") return null;
-
-  const e = email.trim().toLowerCase();
-  if (e.length > 254 || !EMAIL_RE.test(e)) return null;
-  if (password.length < 8 || Buffer.byteLength(password, "utf8") > 72) return null;
-
-  return { email: e, password };
-}
-
-function validateLogin(body) {
-  const { email, password } = body || {};
-  if (typeof email !== "string" || typeof password !== "string") return null;
-
-  const e = email.trim().toLowerCase();
-  if (!e || e.length > 254 || !EMAIL_RE.test(e)) return null;
-  if (!password) return null;
-
-  return { email: e, password };
-}
-
-router.post("/signup", async (req, res, next) => {
+router.post("/signup", validate(signupSchema), async (req, res, next) => {
   try {
-    const input = validateSignup(req.body);
-    if (!input) {
-      return res.status(400).json({ error: "invalid email or password" });
-    }
-
-    const passwordHash = await bcrypt.hash(input.password, COST);
+    const passwordHash = await bcrypt.hash(req.body.password, COST);
     const user = await User.create({
-      email: input.email,
+      email: req.body.email,
       passwordHash,
     });
 
@@ -60,15 +34,13 @@ router.post("/signup", async (req, res, next) => {
   }
 });
 
-router.post("/login", async (req, res, next) => {
+router.post("/login", validate(loginSchema), async (req, res, next) => {
   try {
-    const input = validateLogin(req.body);
-    if (!input) {
-      return res.status(401).json({ error: "Invalid email or password" });
-    }
-
-    const user = await User.findOne({ email: input.email }).select("+passwordHash");
-    const ok = user && (await bcrypt.compare(input.password, user.passwordHash));
+    const user = await User.findOne({ email: req.body.email }).select(
+      "+passwordHash"
+    );
+    const ok =
+      user && (await bcrypt.compare(req.body.password, user.passwordHash));
 
     if (!ok) {
       return res.status(401).json({ error: "Invalid email or password" });

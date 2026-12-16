@@ -10,24 +10,18 @@ const {
 } = require("../services/summarize.ts");
 const { buildMessages } = require("../services/buildMessages.ts");
 const { wrap } = require("../utils/wrap");
+const validate = require("../middleware/validate");
+const { chatSchema, endChatSchema } = require("../validation/chat.schema");
 
 const router = express.Router();
 
-router.post("/", async (req, res, next) => {
+router.post("/", validate(chatSchema), async (req, res, next) => {
   try {
     const { sessionId, message } = req.body ?? {};
-    const text = typeof message === "string" ? message.trim() : "";
+    const text = message;
 
     if (!mongoose.isValidObjectId(sessionId)) {
       return res.status(400).json({ error: "invalid session id" });
-    }
-
-    if (!text) {
-      return res.status(400).json({ error: "message is required" });
-    }
-
-    if (text.length > 4000) {
-      return res.status(400).json({ error: "message is too long" });
     }
 
     const session = await Session.findOne({
@@ -93,7 +87,7 @@ router.post("/", async (req, res, next) => {
   }
 });
 
-router.post("/end", async (req, res, next) => {
+router.post("/end", validate(endChatSchema), async (req, res, next) => {
   try {
     const { sessionId } = req.body ?? {};
     if (!mongoose.isValidObjectId(sessionId)) {

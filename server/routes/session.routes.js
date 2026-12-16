@@ -1,28 +1,14 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const Session = require("../models/Session");
-const { PERSONAS } = require("../prompts/personas.ts");
+const validate = require("../middleware/validate");
+const { sessionSchema } = require("../validation/session.schema");
 
 const router = express.Router();
 
-router.post("/", async (req, res, next) => {
+router.post("/", validate(sessionSchema), async (req, res, next) => {
   try {
     const { topic, persona } = req.body ?? {};
-
-    if (typeof topic !== "string" || !topic.trim()) {
-      return res.status(400).json({ error: "topic is required" });
-    }
-
-    if (
-      persona !== undefined &&
-      (typeof persona !== "string" || !Object.hasOwn(PERSONAS, persona))
-    ) {
-      return res.status(400).json({ error: "invalid persona" });
-    }
-
-    if (topic.trim().length > 100) {
-      return res.status(400).json({ error: "topic is too long" });
-    }
 
     const session = await Session.create({
       topic,

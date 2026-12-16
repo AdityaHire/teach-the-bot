@@ -1,5 +1,7 @@
 const express = require("express");
 const cookieParser = require("cookie-parser");
+const helmet = require("helmet");
+const cors = require("cors");
 const chatRoutes = require("./routes/chat.routes");
 const healthRoutes = require("./routes/health.routes");
 const sessionRoutes = require("./routes/session.routes");
@@ -22,6 +24,21 @@ if (typeof trustProxy === "string" && trustProxy.trim() !== "") {
   app.set("trust proxy", proxyHops);
 }
 
+const allowedOrigins = (process.env.CLIENT_ORIGINS || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(helmet());
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, false);
+      callback(null, allowedOrigins.includes(origin));
+    },
+    credentials: true,
+  })
+);
 app.use(express.json());
 app.use(cookieParser());
 app.use(generalLimiter);
