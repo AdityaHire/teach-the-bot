@@ -7,6 +7,9 @@ const healthRoutes = require("./routes/health.routes");
 const sessionRoutes = require("./routes/session.routes");
 const authRoutes = require("./routes/auth.routes");
 const auth = require("./middleware/auth");
+const logger = require("./middleware/logger");
+const errorHandler = require("./middleware/errorHandler");
+const statsRoutes = require("./routes/stats.routes");
 const {
   generalLimiter,
   authLimiter,
@@ -29,6 +32,7 @@ const allowedOrigins = (process.env.CLIENT_ORIGINS || "")
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+app.use(logger);
 app.use(helmet());
 app.use(
   cors({
@@ -52,5 +56,7 @@ app.use("/api/sessions", auth, sessionRoutes);
 app.use(["/api/auth/login", "/api/auth/signup"], authLimiter);
 app.use("/api/auth", authRoutes);
 app.use("/health", healthRoutes);
+app.use("/api/stats", auth, statsRoutes);
+app.use(errorHandler);
 
 module.exports = app;
