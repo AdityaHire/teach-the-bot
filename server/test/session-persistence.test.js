@@ -4,6 +4,7 @@ const { once } = require("node:events");
 const { test } = require("node:test");
 const jwt = require("jsonwebtoken");
 const Session = require("../models/Session");
+const User = require("../models/User");
 const llmService = require("../services/llm.service");
 const { wrap } = require("../utils/wrap");
 
@@ -24,13 +25,17 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
     find: Session.find,
     findOne: Session.findOne,
     findOneAndUpdate: Session.findOneAndUpdate,
+    updateOne: User.updateOne,
+    askModel: llmService.askModel,
     getBotReply: llmService.getBotReply,
   };
   let session = null;
   let modelMessages = [];
   let summaryMessages = [];
   let summaryCalls = 0;
+  const usageUpdates = [];
   let nextReply = "A closure remembers scope.";
+  let nextTokens = 42;
 
   Session.create = async ({ topic, persona, user }) => {
     session = {
@@ -86,6 +91,14 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
     session.result = update.$set.result;
     return session;
   };
+  User.updateOne = async (...args) => {
+    usageUpdates.push(args);
+    return { modifiedCount: 1 };
+  };
+  llmService.askModel = async (messages) => {
+    modelMessages = messages;
+    return { reply: nextReply, tokens: nextTokens };
+  };
   llmService.getBotReply = async (messages) => {
     if (messages[0]?.content.includes("Summarise this chat")) {
       summaryMessages = messages;
@@ -110,6 +123,8 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
       findOne: originalMethods.findOne,
       findOneAndUpdate: originalMethods.findOneAndUpdate,
     });
+    User.updateOne = originalMethods.updateOne;
+    llmService.askModel = originalMethods.askModel;
     llmService.getBotReply = originalMethods.getBotReply;
     if (originalJwtSecret === undefined) {
       delete process.env.JWT_SECRET;
@@ -240,6 +255,10 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
   });
   assert.equal(firstChatResponse.status, 200);
   assert.equal((await firstChatResponse.json()).reply, nextReply);
+  assert.deepEqual(usageUpdates[0], [
+    { _id: ownerId },
+    { $inc: { tokensUsed: nextTokens } },
+  ]);
   assert.deepEqual(
     session.messages.map(({ role }) => role),
     ["user", "assistant"]
@@ -317,6 +336,15 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
   });
   assert.equal(oversizedReplyResponse.status, 502);
   assert.equal(session.messages.length, messageCountBeforeOversizedReply);
+  assert.equal(usageUpdates.length, 4);
+  assert.ok(
+    usageUpdates.every(
+      ([filter, update]) =>
+        filter._id === ownerId &&
+        Number.isFinite(update.$inc.tokensUsed) &&
+        update.$inc.tokensUsed > 0
+    )
+  );
 
   assert.equal((await request("/api/chat/end", "POST", {})).status, 400);
   assert.equal(

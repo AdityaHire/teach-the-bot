@@ -1,7 +1,8 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const Session = require("../models/Session");
-const { getBotReply } = require("../services/llm.service");
+const User = require("../models/User");
+const { askModel, getBotReply } = require("../services/llm.service");
 const { scoreSession } = require("../services/score.service");
 const { getPersonaPrompt } = require("../prompts/personas.ts");
 const {
@@ -59,8 +60,9 @@ router.post("/", validate(chatSchema), async (req, res, next) => {
     );
 
     let reply;
+    let tokens;
     try {
-      reply = await getBotReply(messages);
+      ({ reply, tokens } = await askModel(messages));
     } catch (err) {
       console.error("Chat error:", err.message);
       return res.status(502).json({ error: "Could not get a reply" });
@@ -73,6 +75,13 @@ router.post("/", validate(chatSchema), async (req, res, next) => {
 
     if (reply.length > 4000) {
       return res.status(502).json({ error: "reply is too long" });
+    }
+
+    if (Number.isFinite(tokens) && tokens > 0) {
+      await User.updateOne(
+        { _id: req.user.id },
+        { $inc: { tokensUsed: tokens } }
+      );
     }
 
     session.messages.push(
