@@ -131,6 +131,7 @@ test("signup validates input and stores only bcrypt hashes", async (t) => {
 
 test("login and logout use a secure httpOnly JWT cookie", async (t) => {
   const originalFindOne = User.findOne;
+  const originalFindById = User.findById;
   const passwordHash = await bcrypt.hash("shared-password", 4);
   const user = {
     _id: "user-1",
@@ -144,6 +145,9 @@ test("login and logout use a secure httpOnly JWT cookie", async (t) => {
   User.findOne = ({ email }) => ({
     select: async () => (email === user.email ? user : null),
   });
+  User.findById = (id) => ({
+    select: async () => (id === user._id ? user : null),
+  });
 
   const app = require("../app");
   const server = http.createServer(app);
@@ -154,6 +158,7 @@ test("login and logout use a secure httpOnly JWT cookie", async (t) => {
       server.close((error) => (error ? reject(error) : resolve()));
     });
     User.findOne = originalFindOne;
+    User.findById = originalFindById;
   });
 
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
@@ -203,6 +208,15 @@ test("login and logout use a secure httpOnly JWT cookie", async (t) => {
   assert.match(setCookie, /HttpOnly/i);
   assert.match(setCookie, /SameSite=Lax/i);
   assert.match(setCookie, /Max-Age=604800/i);
+
+  const cookie = setCookie.split(";")[0];
+  const me = await fetch(`${baseUrl}/api/auth/me`, {
+    headers: { Cookie: cookie },
+  });
+  assert.equal(me.status, 200);
+  assert.deepEqual(await me.json(), {
+    user: { id: "user-1", email: "demo@example.com" },
+  });
 
   const logout = await fetch(`${baseUrl}/api/auth/logout`, {
     method: "POST",

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { apiUrl } from '../lib/api.js'
+import LogoutButton from '../components/LogoutButton.jsx'
 
 export default function Chat() {
   const { state } = useLocation()
@@ -75,6 +76,7 @@ export default function Chat() {
         >
           Back to topics
         </button>
+        <LogoutButton />
       </div>
       <h1 className="page-title">Explain: {topic}</h1>
       <section

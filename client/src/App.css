@@ -17,6 +17,71 @@
   color: var(--text);
 }
 
+.page-heading,
+.auth-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.logout-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.logout-action .error-message {
+  margin: 0.5rem 0 0;
+}
+
+.auth-page {
+  max-width: 28rem;
+  text-align: left;
+}
+
+.auth-form {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.auth-form h1,
+.auth-heading h1 {
+  margin: 0 0 0.25rem;
+}
+
+.auth-form input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
+}
+
+.auth-form button,
+.auth-page a {
+  font: inherit;
+}
+
+.auth-form button {
+  min-height: 2.75rem;
+  border: 1px solid var(--accent-border);
+  border-radius: 0.75rem;
+  background: var(--accent-bg);
+  color: var(--text-h);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 .topic-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
@@ -60,6 +125,9 @@
 }
 
 .chat-topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
   margin-bottom: 1.5rem;
 }
 

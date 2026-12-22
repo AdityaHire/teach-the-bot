@@ -2,6 +2,7 @@ const express = require("express");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const auth = require("../middleware/auth");
 const validate = require("../middleware/validate");
 const { signupSchema, loginSchema } = require("../validation/auth.schema");
 
@@ -58,6 +59,21 @@ router.post("/login", validate(loginSchema), async (req, res, next) => {
 
     res.cookie("token", token, cookieOptions);
     res.json({ id: user._id, email: user.email });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/me", auth, async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user.id).select("email");
+    if (!user) {
+      return res.status(401).json({ error: "not logged in" });
+    }
+
+    res.json({
+      user: { id: user._id.toString(), email: user.email },
+    });
   } catch (err) {
     next(err);
   }
