@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { apiUrl } from '../lib/api.js'
 import LogoutButton from '../components/LogoutButton.jsx'
 
@@ -57,7 +57,12 @@ export default function TopicPicker() {
     <main className="app-page">
       <div className="page-heading">
         <h1 className="page-title">Pick a topic</h1>
-        <LogoutButton />
+        <div className="page-actions">
+          <Link className="history-link" to="/history">
+            My history
+          </Link>
+          <LogoutButton />
+        </div>
       </div>
       <p className="page-description">
         Choose a topic and explain it to the bot.

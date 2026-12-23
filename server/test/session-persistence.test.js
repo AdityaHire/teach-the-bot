@@ -55,13 +55,14 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
       assert.deepEqual(sort, { createdAt: -1 });
       return {
         select: async (fields) => {
-          assert.equal(fields, "topic persona createdAt");
+          assert.equal(fields, "topic persona createdAt result");
           return session && filter.user === session.user
             ? [
                 {
                   _id: session._id,
                   topic: session.topic,
                   persona: session.persona,
+                  result: session.result,
                   createdAt: new Date("2026-01-01T00:00:00.000Z"),
                 },
               ]
@@ -361,6 +362,13 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
   const endResponse = await request("/api/chat/end", "POST", { sessionId });
   assert.equal(endResponse.status, 200);
   assert.deepEqual((await endResponse.json()).result, {
+    score: 7,
+    strong: ["Clear explanation"],
+    gaps: ["Add an example"],
+  });
+  const scoredListResponse = await request("/api/sessions", "GET");
+  const scoredSessions = await scoredListResponse.json();
+  assert.deepEqual(scoredSessions[0].result, {
     score: 7,
     strong: ["Clear explanation"],
     gaps: ["Add an example"],

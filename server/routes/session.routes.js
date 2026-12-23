@@ -25,7 +25,7 @@ router.get("/", async (req, res, next) => {
   try {
     const sessions = await Session.find({ user: req.user.id })
       .sort({ createdAt: -1 })
-      .select("topic persona createdAt");
+      .select("topic persona createdAt result");
     res.json(sessions);
   } catch (err) {
     next(err);

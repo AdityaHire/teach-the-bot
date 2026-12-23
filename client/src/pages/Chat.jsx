@@ -11,6 +11,7 @@ export default function Chat() {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
+  const [ending, setEnding] = useState(false)
   const [error, setError] = useState('')
 
   if (!topic || !sessionId) {
@@ -20,7 +21,7 @@ export default function Chat() {
   async function send(event) {
     event.preventDefault()
     const text = input.trim()
-    if (!text || loading) return
+    if (!text || loading || ending) return
 
     setLoading(true)
     setError('')
@@ -63,6 +64,52 @@ export default function Chat() {
       )
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function endSession() {
+    if (loading || ending || messages.length === 0) return
+
+    setEnding(true)
+    setError('')
+
+    try {
+      const response = await fetch(apiUrl('/api/chat/end'), {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId }),
+      })
+      const data = await response.json()
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('Your login expired. Log in and start a new chat.')
+        }
+        throw new Error(
+          typeof data?.error === 'string'
+            ? data.error
+            : 'Could not score this session. Please try again.',
+        )
+      }
+
+      if (
+        typeof data?.result?.score !== 'number' ||
+        !Array.isArray(data.result.strong) ||
+        !Array.isArray(data.result.gaps)
+      ) {
+        throw new Error('The server returned an invalid session result.')
+      }
+
+      navigate(`/result/${sessionId}`)
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Could not score this session. Please try again.',
+      )
+    } finally {
+      setEnding(false)
     }
   }
 
@@ -113,17 +160,25 @@ export default function Chat() {
           value={input}
           maxLength={4000}
           placeholder="Write your explanation..."
-          disabled={loading}
+          disabled={loading || ending}
           onChange={(event) => setInput(event.target.value)}
         />
         <button
           className="send-button"
           type="submit"
-          disabled={loading || !input.trim()}
+          disabled={loading || ending || !input.trim()}
         >
           Send
         </button>
       </form>
+      <button
+        className="secondary-button end-session-button"
+        type="button"
+        disabled={loading || ending || messages.length === 0}
+        onClick={endSession}
+      >
+        {ending ? 'Scoring session...' : 'End session and see results'}
+      </button>
     </main>
   )
 }

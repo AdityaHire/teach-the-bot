@@ -25,6 +25,17 @@
   gap: 1rem;
 }
 
+.page-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.history-link {
+  color: var(--text-h);
+  font-weight: 600;
+}
+
 .logout-action {
   display: flex;
   flex-direction: column;
@@ -208,9 +219,101 @@
   background: var(--accent-bg);
 }
 
+.end-session-button {
+  display: block;
+  margin: 0.75rem 0 0 auto;
+}
+
 .error-message {
   margin: 1rem 0;
   color: #b42318;
+}
+
+.loading-message,
+.empty-state {
+  color: var(--text);
+}
+
+.topic-progress,
+.history-section,
+.result-score,
+.feedback-section {
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--social-bg);
+}
+
+.topic-progress h2,
+.history-section h2,
+.feedback-section h2 {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
+
+.topic-progress-list,
+.session-list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topic-progress-row {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.topic-progress-label,
+.session-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.topic-progress-row progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.session-link {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--bg);
+  color: var(--text-h);
+  text-decoration: none;
+}
+
+.session-link:hover {
+  border-color: var(--accent);
+}
+
+.result-score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.result-score strong {
+  color: var(--text-h);
+  font-size: 1.5rem;
+}
+
+.result-feedback {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.feedback-section ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-left: 1.25rem;
 }
 
 @media (max-width: 520px) {
@@ -221,6 +324,20 @@
 
   .send-button {
     min-height: 2.75rem;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+  }
+
+  .page-actions {
+    align-items: flex-end;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .result-feedback {
+    grid-template-columns: 1fr;
   }
 }
 
