@@ -1,9 +1,13 @@
 const router = require("express").Router();
 const mongoose = require("mongoose");
 const Session = require("../models/Session");
+const { getStats, setStats } = require("../services/statsCache");
 
 router.get("/", async (req, res, next) => {
   try {
+    const hit = getStats(req.user.id);
+    if (hit) return res.json(hit);
+
     const stats = await Session.aggregate([
       {
         $match: {
@@ -19,6 +23,7 @@ router.get("/", async (req, res, next) => {
         },
       },
     ]);
+    setStats(req.user.id, stats);
     res.json(stats);
   } catch (err) {
     next(err);

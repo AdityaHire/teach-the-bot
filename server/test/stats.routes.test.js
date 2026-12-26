@@ -4,6 +4,7 @@ const { once } = require("node:events");
 const { test } = require("node:test");
 const jwt = require("jsonwebtoken");
 const Session = require("../models/Session");
+const { clearStats } = require("../services/statsCache");
 
 test("stats are scoped, logged without query strings, and errors use JSON", async (t) => {
   const ownerId = "507f1f77bcf86cd799439013";
@@ -57,6 +58,7 @@ test("stats are scoped, logged without query strings, and errors use JSON", asyn
   assert.equal(pipeline[0].$match.user.toString(), ownerId);
   assert.deepEqual(pipeline[0].$match["result.score"], { $type: "number" });
   assert.equal(logs.at(-1)[1], "/api/stats");
+  clearStats(ownerId);
 
   const unauthorizedResponse = await fetch(`${baseUrl}/api/stats`);
   assert.equal(unauthorizedResponse.status, 401);

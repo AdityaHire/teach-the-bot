@@ -17,6 +17,20 @@
   color: var(--text);
 }
 
+.usage-meter {
+  display: grid;
+  width: min(100%, 22rem);
+  gap: 0.35rem;
+  margin: -1rem 0 1.5rem;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.usage-meter progress {
+  width: 100%;
+  height: 0.65rem;
+}
+
 .page-heading,
 .auth-heading {
   display: flex;

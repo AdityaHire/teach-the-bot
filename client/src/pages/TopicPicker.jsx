@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { apiUrl } from '../lib/api.js'
+import { request } from '../lib/request.js'
 import LogoutButton from '../components/LogoutButton.jsx'
+import UsageMeter from '../components/UsageMeter.jsx'
 
 const topics = ['Middleware', 'REST APIs', 'JWT', 'MongoDB']
 
@@ -17,25 +18,11 @@ export default function TopicPicker() {
     setError('')
 
     try {
-      const response = await fetch(apiUrl('/api/sessions'), {
+      const data = await request('/api/sessions', {
         method: 'POST',
-        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ topic }),
       })
-      const data = await response.json()
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          throw new Error('Log in before choosing a topic.')
-        }
-        throw new Error(
-          typeof data?.error === 'string'
-            ? data.error
-            : 'Could not start a chat. Please try again.',
-        )
-      }
-
       if (typeof data?.session?._id !== 'string') {
         throw new Error('The server returned an invalid session.')
       }
@@ -67,6 +54,7 @@ export default function TopicPicker() {
       <p className="page-description">
         Choose a topic and explain it to the bot.
       </p>
+      <UsageMeter />
       <div className="topic-list">
         {topics.map((topic) => (
           <button

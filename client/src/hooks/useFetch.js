@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { apiUrl } from '../lib/api.js'
+import { request } from '../lib/request.js'
 
 export default function useFetch(path) {
   const [state, setState] = useState({ path: null, loading: true })
@@ -9,17 +9,7 @@ export default function useFetch(path) {
 
     async function load() {
       try {
-        const response = await fetch(apiUrl(path), {
-          credentials: 'include',
-        })
-        const data = await response.json()
-
-        if (!response.ok) {
-          throw new Error(
-            typeof data?.error === 'string' ? data.error : 'Request failed',
-          )
-        }
-
+        const data = await request(path)
         if (active) setState({ path, data })
       } catch (err) {
         if (active) {
@@ -31,9 +21,15 @@ export default function useFetch(path) {
       }
     }
 
+    function reload() {
+      load()
+    }
+
     load()
+    window.addEventListener('usage-updated', reload)
     return () => {
       active = false
+      window.removeEventListener('usage-updated', reload)
     }
   }, [path])
 

@@ -1,10 +1,12 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import LogoutButton from '../components/LogoutButton.jsx'
 import TopicProgress from '../components/TopicProgress.jsx'
 import useFetch from '../hooks/useFetch.js'
 
 export default function History() {
-  const { data: sessions, loading, error } = useFetch('/api/sessions')
+  const [page, setPage] = useState(1)
+  const { data, loading, error } = useFetch(`/api/sessions?page=${page}`)
 
   if (loading) {
     return (
@@ -22,7 +24,7 @@ export default function History() {
       </main>
     )
   }
-  if (!Array.isArray(sessions)) {
+  if (!data || !Array.isArray(data.sessions)) {
     return (
       <main className="app-page">
         <p className="error-message" role="alert">
@@ -46,11 +48,11 @@ export default function History() {
       <TopicProgress />
       <section className="history-section" aria-labelledby="history-title">
         <h2 id="history-title">Past sessions</h2>
-        {sessions.length === 0 ? (
+        {data.sessions.length === 0 ? (
           <p className="empty-state">No sessions yet.</p>
         ) : (
           <ul className="session-list">
-            {sessions.map((session) => (
+            {data.sessions.map((session) => (
               <li key={session._id}>
                 <Link
                   className="session-link"
@@ -68,6 +70,15 @@ export default function History() {
           </ul>
         )}
       </section>
+      <div className="history-pagination">
+        <button disabled={page === 1} onClick={() => setPage(page - 1)}>
+          Previous
+        </button>
+        <span>Page {page}</span>
+        <button disabled={!data.hasMore} onClick={() => setPage(page + 1)}>
+          Next
+        </button>
+      </div>
       <Link to="/">Back to topics</Link>
     </main>
   )

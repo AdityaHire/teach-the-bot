@@ -32,6 +32,10 @@ test("security headers and CORS use the configured origin allowlist", async (t) 
     "http://localhost:5173"
   );
   assert.equal(allowed.headers.get("access-control-allow-credentials"), "true");
+  assert.equal(
+    allowed.headers.get("access-control-expose-headers"),
+    "Retry-After"
+  );
   assert.equal(allowed.headers.get("x-content-type-options"), "nosniff");
   assert.equal(allowed.headers.get("x-frame-options"), "SAMEORIGIN");
   assert.match(allowed.headers.get("strict-transport-security"), /max-age=/);

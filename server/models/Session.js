@@ -23,7 +23,6 @@ const sessionSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
-      index: true,
     },
     topic: { type: String, required: true, trim: true, maxlength: 100 },
     persona: {
@@ -38,5 +37,7 @@ const sessionSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+sessionSchema.index({ user: 1, createdAt: -1, _id: -1 });
 
 module.exports = mongoose.model("Session", sessionSchema);

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { apiUrl } from '../lib/api.js'
+import { request } from '../lib/request.js'
 import LogoutButton from '../components/LogoutButton.jsx'
 
 export default function Chat() {
@@ -27,25 +27,11 @@ export default function Chat() {
     setError('')
 
     try {
-      const response = await fetch(apiUrl('/api/chat'), {
+      const data = await request('/api/chat', {
         method: 'POST',
-        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sessionId, message: text }),
       })
-      const data = await response.json()
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          throw new Error('Your login expired. Log in and start a new chat.')
-        }
-        throw new Error(
-          typeof data?.error === 'string'
-            ? data.error
-            : 'The request failed. Please try again.',
-        )
-      }
-
       if (typeof data?.reply !== 'string') {
         throw new Error('The server returned an invalid reply.')
       }
@@ -55,6 +41,7 @@ export default function Chat() {
         { role: 'user', content: text },
         { role: 'assistant', content: data.reply },
       ])
+      window.dispatchEvent(new Event('usage-updated'))
       setInput('')
     } catch (err) {
       setError(
@@ -74,25 +61,11 @@ export default function Chat() {
     setError('')
 
     try {
-      const response = await fetch(apiUrl('/api/chat/end'), {
+      const data = await request('/api/chat/end', {
         method: 'POST',
-        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sessionId }),
       })
-      const data = await response.json()
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          throw new Error('Your login expired. Log in and start a new chat.')
-        }
-        throw new Error(
-          typeof data?.error === 'string'
-            ? data.error
-            : 'Could not score this session. Please try again.',
-        )
-      }
-
       if (
         typeof data?.result?.score !== 'number' ||
         !Array.isArray(data.result.strong) ||

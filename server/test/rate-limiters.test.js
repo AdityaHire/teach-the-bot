@@ -116,7 +116,7 @@ test("chat limiter is keyed by authenticated user", async (t) => {
   assert.equal(blocked.status, 429);
   assert.equal(blocked.headers.get("retry-after") !== null, true);
   assert.deepEqual(await blocked.json(), {
-    error: "chat limit reached, wait a minute",
+    error: "Too many messages",
   });
 
   const secondUser = await requestChat(secondUserToken);

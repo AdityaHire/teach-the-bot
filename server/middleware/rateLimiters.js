@@ -28,7 +28,7 @@ const chatLimiter = rateLimit({
   standardHeaders: "draft-7",
   legacyHeaders: false,
   keyGenerator: (req) => req.user.id,
-  message: { error: "chat limit reached, wait a minute" },
+  message: { error: "Too many messages" },
 });
 
 module.exports = {

@@ -52,21 +52,34 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
   };
   Session.find = (filter) => ({
     sort: (sort) => {
-      assert.deepEqual(sort, { createdAt: -1 });
+      assert.deepEqual(sort, { createdAt: -1, _id: -1 });
       return {
-        select: async (fields) => {
-          assert.equal(fields, "topic persona createdAt result");
-          return session && filter.user === session.user
-            ? [
-                {
-                  _id: session._id,
-                  topic: session.topic,
-                  persona: session.persona,
-                  result: session.result,
-                  createdAt: new Date("2026-01-01T00:00:00.000Z"),
+        skip: (skip) => {
+          assert.equal(skip, 0);
+          return {
+            limit: (limit) => {
+              assert.equal(limit, 11);
+              return {
+                select: (fields) => {
+                  assert.equal(fields, "topic persona createdAt result");
+                  return {
+                    lean: async () =>
+                      session && filter.user === session.user
+                        ? [
+                            {
+                              _id: session._id,
+                              topic: session.topic,
+                              persona: session.persona,
+                              result: session.result,
+                              createdAt: new Date("2026-01-01T00:00:00.000Z"),
+                            },
+                          ]
+                        : [],
+                  };
                 },
-              ]
-            : [];
+              };
+            },
+          };
         },
       };
     },
@@ -190,8 +203,10 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
   const listResponse = await request("/api/sessions", "GET");
   assert.equal(listResponse.status, 200);
   const listedSessions = await listResponse.json();
-  assert.equal(listedSessions.length, 1);
-  assert.equal(listedSessions[0]._id, sessionId);
+  assert.equal(listedSessions.sessions.length, 1);
+  assert.equal(listedSessions.sessions[0]._id, sessionId);
+  assert.equal(listedSessions.page, 1);
+  assert.equal(listedSessions.hasMore, false);
 
   const otherUserListResponse = await request(
     "/api/sessions",
@@ -200,7 +215,11 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
     otherUserToken
   );
   assert.equal(otherUserListResponse.status, 200);
-  assert.deepEqual(await otherUserListResponse.json(), []);
+  assert.deepEqual(await otherUserListResponse.json(), {
+    sessions: [],
+    page: 1,
+    hasMore: false,
+  });
 
   assert.equal(
     (
@@ -368,7 +387,7 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
   });
   const scoredListResponse = await request("/api/sessions", "GET");
   const scoredSessions = await scoredListResponse.json();
-  assert.deepEqual(scoredSessions[0].result, {
+  assert.deepEqual(scoredSessions.sessions[0].result, {
     score: 7,
     strong: ["Clear explanation"],
     gaps: ["Add an example"],

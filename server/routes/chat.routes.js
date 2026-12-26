@@ -2,6 +2,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const Session = require("../models/Session");
 const User = require("../models/User");
+const Usage = require("../models/Usage");
 const { askModel, getBotReply } = require("../services/llm.service");
 const { scoreSession } = require("../services/score.service");
 const { getPersonaPrompt } = require("../prompts/personas.ts");
@@ -13,6 +14,7 @@ const { buildMessages } = require("../services/buildMessages.ts");
 const { wrap } = require("../utils/wrap");
 const validate = require("../middleware/validate");
 const { chatSchema, endChatSchema } = require("../validation/chat.schema");
+const { clearStats } = require("../services/statsCache");
 
 const router = express.Router();
 
@@ -82,6 +84,13 @@ router.post("/", validate(chatSchema), async (req, res, next) => {
         { _id: req.user.id },
         { $inc: { tokensUsed: tokens } }
       );
+      if (mongoose.connection.readyState === 1) {
+        try {
+          await Usage.create({ user: req.user.id, totalTokens: tokens });
+        } catch (err) {
+          console.error("Usage tracking error:", err.message);
+        }
+      }
     }
 
     session.messages.push(
@@ -139,6 +148,7 @@ router.post("/end", validate(endChatSchema), async (req, res, next) => {
       if (latest?.result) return res.json({ result: latest.result });
       return res.status(404).json({ error: "not found" });
     }
+    clearStats(req.user.id);
     res.json({ result });
   } catch (err) {
     next(err);

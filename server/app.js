@@ -10,6 +10,7 @@ const auth = require("./middleware/auth");
 const logger = require("./middleware/logger");
 const errorHandler = require("./middleware/errorHandler");
 const statsRoutes = require("./routes/stats.routes");
+const usageRoutes = require("./routes/usage.routes");
 const {
   generalLimiter,
   authLimiter,
@@ -41,6 +42,7 @@ app.use(
       callback(null, allowedOrigins.includes(origin));
     },
     credentials: true,
+    exposedHeaders: ["Retry-After"],
   })
 );
 app.use(express.json());
@@ -57,6 +59,7 @@ app.use(["/api/auth/login", "/api/auth/signup"], authLimiter);
 app.use("/api/auth", authRoutes);
 app.use("/health", healthRoutes);
 app.use("/api/stats", auth, statsRoutes);
+app.use("/api/usage", auth, usageRoutes);
 app.use(errorHandler);
 
 module.exports = app;

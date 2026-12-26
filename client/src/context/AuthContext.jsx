@@ -50,23 +50,34 @@ async function request(path, method = 'GET', body) {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [notice, setNotice] = useState('')
 
   useEffect(() => {
     request('me')
       .then((data) => setUser(data.user))
       .catch(() => setUser(null))
       .finally(() => setLoading(false))
+
+    function onExpired() {
+      setUser(null)
+      setNotice('Your session ended. Log in again.')
+    }
+    window.addEventListener('session-expired', onExpired)
+    return () =>
+      window.removeEventListener('session-expired', onExpired)
   }, [])
 
   async function login(form) {
     await request('login', 'POST', form)
     const data = await request('me')
     setUser(data.user)
+    setNotice('')
   }
 
   async function signup(form) {
     await request('signup', 'POST', form)
     await login(form)
+    setNotice('')
   }
 
   async function logout() {
@@ -74,7 +85,7 @@ export function AuthProvider({ children }) {
     setUser(null)
   }
 
-  const value = { user, loading, login, signup, logout }
+  const value = { user, loading, notice, login, signup, logout }
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

@@ -23,10 +23,20 @@ router.post("/", validate(sessionSchema), async (req, res, next) => {
 
 router.get("/", async (req, res, next) => {
   try {
-    const sessions = await Session.find({ user: req.user.id })
-      .sort({ createdAt: -1 })
-      .select("topic persona createdAt result");
-    res.json(sessions);
+    const n = Number(req.query.page);
+    const page = Number.isInteger(n) && n > 0 ? n : 1;
+    const limit = 10;
+    const rows = await Session.find({ user: req.user.id })
+      .sort({ createdAt: -1, _id: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit + 1)
+      .select("topic persona createdAt result")
+      .lean();
+    res.json({
+      sessions: rows.slice(0, limit),
+      page,
+      hasMore: rows.length > limit,
+    });
   } catch (err) {
     next(err);
   }
