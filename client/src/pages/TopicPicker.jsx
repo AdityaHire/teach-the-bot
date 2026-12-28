@@ -4,17 +4,22 @@ import { request } from '../lib/request.js'
 import LogoutButton from '../components/LogoutButton.jsx'
 import UsageMeter from '../components/UsageMeter.jsx'
 
-const topics = ['Middleware', 'REST APIs', 'JWT', 'MongoDB']
+const topics = [
+  { name: 'Middleware', subtitle: 'Request pipeline & next()' },
+  { name: 'REST APIs', subtitle: 'Resources, verbs & status codes' },
+  { name: 'JWT', subtitle: 'Stateless tokens & signing' },
+  { name: 'MongoDB', subtitle: 'Documents, queries & indexes' },
+]
 
 export default function TopicPicker() {
   const navigate = useNavigate()
-  const [starting, setStarting] = useState(false)
+  const [startingTopic, setStartingTopic] = useState('')
   const [error, setError] = useState('')
 
   async function openChat(topic) {
-    if (starting) return
+    if (startingTopic) return
 
-    setStarting(true)
+    setStartingTopic(topic)
     setError('')
 
     try {
@@ -36,37 +41,51 @@ export default function TopicPicker() {
           ? err.message
           : 'Could not start a chat. Please try again.',
       )
-      setStarting(false)
+      setStartingTopic('')
     }
   }
 
   return (
     <main className="app-page">
-      <div className="page-heading">
-        <h1 className="page-title">Pick a topic</h1>
+      <header className="page-topbar">
+        <span className="nav-link" aria-current="page">
+          Teach the Bot
+        </span>
         <div className="page-actions">
           <Link className="history-link" to="/history">
             My history
           </Link>
           <LogoutButton />
         </div>
-      </div>
+      </header>
+      <h1 className="page-title">Pick a topic</h1>
       <p className="page-description">
-        Choose a topic and explain it to the bot.
+        Choose a concept and explain it in your own words. The bot will ask
+        follow-up questions based on what you covered—and what was unclear last
+        time.
       </p>
       <UsageMeter />
       <div className="topic-list">
-        {topics.map((topic) => (
-          <button
-            key={topic}
-            className="topic-button"
-            type="button"
-            disabled={starting}
-            onClick={() => openChat(topic)}
-          >
-            {starting ? `Starting ${topic}...` : topic}
-          </button>
-        ))}
+        {topics.map(({ name, subtitle }) => {
+          const isStarting = startingTopic === name
+          return (
+            <button
+              key={name}
+              className="topic-button"
+              type="button"
+              disabled={Boolean(startingTopic)}
+              onClick={() => openChat(name)}
+            >
+              <span>
+                <span>{isStarting ? `Starting ${name}…` : name}</span>
+                <span className="topic-button-meta">{subtitle}</span>
+              </span>
+              <span className="topic-button-arrow" aria-hidden="true">
+                →
+              </span>
+            </button>
+          )
+        })}
       </div>
       {error && (
         <p className="error-message" role="alert">

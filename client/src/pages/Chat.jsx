@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { request } from '../lib/request.js'
 import LogoutButton from '../components/LogoutButton.jsx'
@@ -13,6 +13,17 @@ export default function Chat() {
   const [loading, setLoading] = useState(false)
   const [ending, setEnding] = useState(false)
   const [error, setError] = useState('')
+  const endRef = useRef(null)
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    endRef.current?.scrollIntoView({
+      behavior: reduceMotion ? 'auto' : 'smooth',
+      block: 'end',
+    })
+  }, [messages.length, loading])
 
   if (!topic || !sessionId) {
     return <Navigate to="/" replace />
@@ -112,46 +123,57 @@ export default function Chat() {
             className={`message message-${message.role}`}
             key={`${message.role}-${index}`}
           >
-            <strong>{message.role === 'user' ? 'You' : 'Bot'}</strong>
+            <strong className="message-role">
+              {message.role === 'user' ? 'You' : 'Bot'}
+            </strong>
             <p>{message.content}</p>
           </article>
         ))}
-        {loading && <p className="loading-message">Bot is thinking...</p>}
+        {loading && (
+          <div className="typing-indicator" aria-label="Bot is thinking">
+            <span className="typing-dot" />
+            <span className="typing-dot" />
+            <span className="typing-dot" />
+          </div>
+        )}
+        <div ref={endRef} />
       </section>
       {error && (
         <p className="error-message" role="alert">
           {error}
         </p>
       )}
-      <form className="composer" onSubmit={send}>
-        <label className="visually-hidden" htmlFor="chat-message">
-          Your message
-        </label>
-        <input
-          id="chat-message"
-          type="text"
-          value={input}
-          maxLength={4000}
-          placeholder="Write your explanation..."
-          disabled={loading || ending}
-          onChange={(event) => setInput(event.target.value)}
-        />
+      <div className="chat-dock">
+        <form className="composer" onSubmit={send}>
+          <label className="visually-hidden" htmlFor="chat-message">
+            Your message
+          </label>
+          <input
+            id="chat-message"
+            type="text"
+            value={input}
+            maxLength={4000}
+            placeholder="Write your explanation..."
+            disabled={loading || ending}
+            onChange={(event) => setInput(event.target.value)}
+          />
+          <button
+            className="send-button"
+            type="submit"
+            disabled={loading || ending || !input.trim()}
+          >
+            Send
+          </button>
+        </form>
         <button
-          className="send-button"
-          type="submit"
-          disabled={loading || ending || !input.trim()}
+          className="secondary-button end-session-button"
+          type="button"
+          disabled={loading || ending || messages.length === 0}
+          onClick={endSession}
         >
-          Send
+          {ending ? 'Scoring session…' : 'End session and see results'}
         </button>
-      </form>
-      <button
-        className="secondary-button end-session-button"
-        type="button"
-        disabled={loading || ending || messages.length === 0}
-        onClick={endSession}
-      >
-        {ending ? 'Scoring session...' : 'End session and see results'}
-      </button>
+      </div>
     </main>
   )
 }

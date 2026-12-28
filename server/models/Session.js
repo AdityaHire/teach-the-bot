@@ -39,5 +39,6 @@ const sessionSchema = new mongoose.Schema(
 );
 
 sessionSchema.index({ user: 1, createdAt: -1, _id: -1 });
+sessionSchema.index({ user: 1, topic: 1, createdAt: -1 });
 
 module.exports = mongoose.model("Session", sessionSchema);

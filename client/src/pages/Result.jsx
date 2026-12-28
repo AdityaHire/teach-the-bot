@@ -37,10 +37,13 @@ export default function Result() {
 
   return (
     <main className="app-page">
-      <div className="page-heading">
-        <h1 className="page-title">{topic}</h1>
+      <header className="page-topbar">
+        <Link className="nav-link" to="/history">
+          ← History
+        </Link>
         <LogoutButton />
-      </div>
+      </header>
+      <h1 className="page-title">{topic}</h1>
       {!result ? (
         <p className="empty-state">
           End this session from the chat to see its score.
@@ -79,7 +82,11 @@ export default function Result() {
           </div>
         </>
       )}
-      <Link to="/history">See history</Link>
+      <div className="footer-nav">
+        <Link className="nav-link" to="/">
+          Pick another topic
+        </Link>
+      </div>
     </main>
   )
 }

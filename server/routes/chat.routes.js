@@ -15,6 +15,7 @@ const { wrap } = require("../utils/wrap");
 const validate = require("../middleware/validate");
 const { chatSchema, endChatSchema } = require("../validation/chat.schema");
 const { clearStats } = require("../services/statsCache");
+const { getPastGaps, gapNote } = require("../services/gaps");
 
 const router = express.Router();
 
@@ -48,6 +49,17 @@ router.post("/", validate(chatSchema), async (req, res, next) => {
       throw err;
     }
 
+    let gaps = [];
+    try {
+      gaps = await getPastGaps({
+        userId: req.user.id,
+        topic: session.topic,
+        sessionId: session._id,
+      });
+    } catch (err) {
+      console.error("Gap memory error:", err.message);
+    }
+
     const recent = session.messages
       .slice(session.summarizedCount)
       .map(({ role, content }) => ({
@@ -57,7 +69,7 @@ router.post("/", validate(chatSchema), async (req, res, next) => {
     const messages = buildMessages(
       recent,
       wrap(text),
-      getPersonaPrompt(session.persona),
+      getPersonaPrompt(session.persona) + gapNote(gaps),
       session.summary
     );
 

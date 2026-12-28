@@ -36,15 +36,16 @@ export default function History() {
 
   return (
     <main className="app-page">
-      <div className="page-heading">
-        <div>
-          <h1 className="page-title">Session history</h1>
-          <p className="page-description">
-            Review past sessions and track your topic progress.
-          </p>
-        </div>
+      <header className="page-topbar">
+        <Link className="nav-link" to="/">
+          ← Topics
+        </Link>
         <LogoutButton />
-      </div>
+      </header>
+      <h1 className="page-title">Session history</h1>
+      <p className="page-description">
+        Review past sessions and track your topic progress.
+      </p>
       <TopicProgress />
       <section className="history-section" aria-labelledby="history-title">
         <h2 id="history-title">Past sessions</h2>
@@ -59,7 +60,7 @@ export default function History() {
                   to={`/result/${session._id}`}
                 >
                   <span>{session.topic}</span>
-                  <span>
+                  <span className="session-score">
                     {typeof session.result?.score === 'number'
                       ? `${session.result.score} / 10`
                       : 'Not scored'}
@@ -71,15 +72,24 @@ export default function History() {
         )}
       </section>
       <div className="history-pagination">
-        <button disabled={page === 1} onClick={() => setPage(page - 1)}>
+        <button
+          className="secondary-button"
+          type="button"
+          disabled={page === 1}
+          onClick={() => setPage(page - 1)}
+        >
           Previous
         </button>
         <span>Page {page}</span>
-        <button disabled={!data.hasMore} onClick={() => setPage(page + 1)}>
+        <button
+          className="secondary-button"
+          type="button"
+          disabled={!data.hasMore}
+          onClick={() => setPage(page + 1)}
+        >
           Next
         </button>
       </div>
-      <Link to="/">Back to topics</Link>
     </main>
   )
 }
