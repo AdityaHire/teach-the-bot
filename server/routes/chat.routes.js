@@ -4,7 +4,7 @@ const Session = require("../models/Session");
 const User = require("../models/User");
 const Usage = require("../models/Usage");
 const { askModel, getBotReply } = require("../services/llm.service");
-const { scoreSession } = require("../services/score.service");
+const { enqueue } = require("../services/scoreQueue");
 const { getPersonaPrompt } = require("../prompts/personas.ts");
 const {
   compactHistory,
@@ -14,7 +14,6 @@ const { buildMessages } = require("../services/buildMessages.ts");
 const { wrap } = require("../utils/wrap");
 const validate = require("../middleware/validate");
 const { chatSchema, endChatSchema } = require("../validation/chat.schema");
-const { clearStats } = require("../services/statsCache");
 const { getPastGaps, gapNote } = require("../services/gaps");
 
 const router = express.Router();
@@ -33,7 +32,11 @@ router.post("/", validate(chatSchema), async (req, res, next) => {
       user: req.user.id,
     });
     if (!session) return res.status(404).json({ error: "not found" });
-    if (session.result) {
+    if (
+      session.result ||
+      session.status === "scoring" ||
+      session.status === "done"
+    ) {
       return res.status(409).json({ error: "session already ended" });
     }
 
@@ -134,34 +137,17 @@ router.post("/end", validate(endChatSchema), async (req, res, next) => {
       return res.status(400).json({ error: "nothing to score yet" });
     }
 
-    const result = await scoreSession(
-      session.topic,
-      session.messages,
-      getBotReply
-    );
-    if (!result) {
-      return res.status(502).json({ error: "could not score this session" });
-    }
-
-    const saved = await Session.findOneAndUpdate(
+    const { modifiedCount } = await Session.updateOne(
       {
         _id: sessionId,
         user: req.user.id,
+        status: { $ne: "scoring" },
         result: { $exists: false },
       },
-      { $set: { result } },
-      { runValidators: true, new: true }
+      { $set: { status: "scoring" } }
     );
-    if (!saved) {
-      const latest = await Session.findOne({
-        _id: sessionId,
-        user: req.user.id,
-      }).lean();
-      if (latest?.result) return res.json({ result: latest.result });
-      return res.status(404).json({ error: "not found" });
-    }
-    clearStats(req.user.id);
-    res.json({ result });
+    if (modifiedCount) enqueue(sessionId);
+    res.status(202).json({ status: "scoring" });
   } catch (err) {
     next(err);
   }

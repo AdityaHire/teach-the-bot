@@ -33,6 +33,11 @@ const sessionSchema = new mongoose.Schema(
     summary: { type: String, default: "" },
     summarizedCount: { type: Number, default: 0 },
     messages: { type: [messageSchema], default: [] },
+    status: {
+      type: String,
+      enum: ["open", "scoring", "done", "failed"],
+      default: "open",
+    },
     result: { type: resultSchema, default: undefined },
   },
   { timestamps: true }

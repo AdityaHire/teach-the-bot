@@ -23,9 +23,11 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
   const originalMethods = {
     create: Session.create,
     find: Session.find,
+    findById: Session.findById,
     findOne: Session.findOne,
     findOneAndUpdate: Session.findOneAndUpdate,
-    updateOne: User.updateOne,
+    updateOne: Session.updateOne,
+    userUpdateOne: User.updateOne,
     askModel: llmService.askModel,
     getBotReply: llmService.getBotReply,
   };
@@ -45,11 +47,14 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
       user,
       summary: "",
       summarizedCount: 0,
+      status: "open",
       messages: [],
       save: async () => session,
     };
     return session;
   };
+  Session.findById = async (id) =>
+    session && String(id) === String(session._id) ? session : null;
   Session.find = (filter) => ({
     sort: (sort) => {
       assert.deepEqual(sort, { createdAt: -1, _id: -1 });
@@ -92,10 +97,30 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
         ? session
         : null;
     return {
+      select() {
+        return this;
+      },
       lean: async () =>
         found ? { ...found, messages: [...found.messages] } : null,
       then: (resolve, reject) => Promise.resolve(found).then(resolve, reject),
     };
+  };
+  Session.updateOne = async (filter, update) => {
+    if (
+      !session ||
+      String(filter._id) !== String(session._id) ||
+      (filter.user && String(filter.user) !== String(session.user))
+    ) {
+      return { modifiedCount: 0 };
+    }
+    if (filter.status?.$ne && session.status === filter.status.$ne) {
+      return { modifiedCount: 0 };
+    }
+    if (filter.result?.$exists === false && session.result) {
+      return { modifiedCount: 0 };
+    }
+    Object.assign(session, update.$set ?? update);
+    return { modifiedCount: 1 };
   };
   Session.findOneAndUpdate = async (filter, update) => {
     if (filter._id !== sessionId || !session || filter.user !== session.user) {
@@ -134,10 +159,12 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
     Object.assign(Session, {
       create: originalMethods.create,
       find: originalMethods.find,
+      findById: originalMethods.findById,
       findOne: originalMethods.findOne,
       findOneAndUpdate: originalMethods.findOneAndUpdate,
+      updateOne: originalMethods.updateOne,
     });
-    User.updateOne = originalMethods.updateOne;
+    User.updateOne = originalMethods.userUpdateOne;
     llmService.askModel = originalMethods.askModel;
     llmService.getBotReply = originalMethods.getBotReply;
     if (originalJwtSecret === undefined) {
@@ -379,12 +406,24 @@ test("sessions can be created, reloaded, and used to persist chat turns", async 
   nextReply =
     '{"score": 7, "strong": ["Clear explanation"], "gaps": ["Add an example"]}';
   const endResponse = await request("/api/chat/end", "POST", { sessionId });
-  assert.equal(endResponse.status, 200);
-  assert.deepEqual((await endResponse.json()).result, {
+  assert.equal(endResponse.status, 202);
+  assert.deepEqual(await endResponse.json(), { status: "scoring" });
+
+  let statusData;
+  for (let i = 0; i < 20; i++) {
+    const statusRes = await request(`/api/sessions/${sessionId}/status`, "GET");
+    assert.equal(statusRes.status, 200);
+    statusData = await statusRes.json();
+    if (statusData.status === "done") break;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  assert.equal(statusData.status, "done");
+  assert.deepEqual(statusData.result, {
     score: 7,
     strong: ["Clear explanation"],
     gaps: ["Add an example"],
   });
+
   const scoredListResponse = await request("/api/sessions", "GET");
   const scoredSessions = await scoredListResponse.json();
   assert.deepEqual(scoredSessions.sessions[0].result, {
