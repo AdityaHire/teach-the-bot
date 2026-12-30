@@ -8,10 +8,12 @@ const { signupSchema, loginSchema } = require("../validation/auth.schema");
 
 const router = express.Router();
 const COST = 12;
+const isProd =
+  process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
 const cookieOptions = {
   httpOnly: true,
-  sameSite: "lax",
-  secure: process.env.NODE_ENV === "production",
+  sameSite: isProd ? "none" : "lax",
+  secure: isProd,
   path: "/",
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
