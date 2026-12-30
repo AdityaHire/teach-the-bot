@@ -1,7 +1,8 @@
+import { LogOut } from 'lucide-react'
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
 
-export default function LogoutButton() {
+export default function LogoutButton({ compact = false }) {
   const { logout } = useAuth()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -24,15 +25,20 @@ export default function LogoutButton() {
   return (
     <div className="flex flex-col items-stretch">
       <button
-        className="w-full rounded-lg border border-zinc-200 bg-[#fbfbfa] px-3 py-2 text-left text-sm font-medium text-zinc-800 transition-colors duration-150 hover:border-zinc-300 hover:bg-[#ededeb] disabled:cursor-not-allowed disabled:opacity-50"
+        className={
+          compact
+            ? 'ios-pressable inline-flex items-center gap-1.5 rounded-full border border-rose-400/35 bg-rose-500/20 px-3.5 py-1.5 text-[12px] font-semibold text-rose-100 transition-colors hover:bg-rose-500/30 disabled:cursor-not-allowed disabled:opacity-50'
+            : 'ios-pressable flex w-full items-center justify-center gap-2 rounded-xl border border-rose-400/30 bg-rose-500/18 px-3.5 py-2.5 text-[13px] font-semibold text-rose-100 shadow-xs transition-colors hover:bg-rose-500/28 hover:text-white disabled:cursor-not-allowed disabled:opacity-50'
+        }
         type="button"
         disabled={busy}
         onClick={handleLogout}
       >
-        {busy ? 'Logging out...' : 'Log out'}
+        <LogOut className="h-4 w-4 text-rose-200" strokeWidth={2.1} />
+        <span>{busy ? 'Dipping...' : 'Peace out'}</span>
       </button>
       {error && (
-        <p className="mt-2 text-xs text-red-600" role="alert">
+        <p className="mt-2 text-xs text-rose-400" role="alert">
           {error}
         </p>
       )}

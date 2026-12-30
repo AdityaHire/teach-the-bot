@@ -1,8 +1,12 @@
+import { motion } from 'framer-motion'
+import { RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import AppHeader from '../components/AppHeader.jsx'
 import useScore from '../hooks/useScore.js'
 import { request } from '../lib/request.js'
+
+const settleSpring = { type: 'spring', bounce: 0, duration: 0.4 }
 
 export default function Result() {
   const { id } = useParams()
@@ -14,11 +18,11 @@ export default function Result() {
   if (status === 'loading') {
     return (
       <AppHeader>
-        <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-6 py-10">
-          <div className="h-10 w-56 animate-pulse rounded-lg bg-zinc-200" />
+        <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-5 py-10 sm:px-8">
+          <div className="h-10 w-56 animate-pulse rounded-xl bg-indigo-950/10" />
           <div className="grid gap-5 sm:grid-cols-2">
-            <div className="h-44 animate-pulse rounded-xl border border-zinc-200 bg-[#fbfbfa]" />
-            <div className="h-44 animate-pulse rounded-xl border border-zinc-200 bg-[#fbfbfa]" />
+            <div className="ios-card h-44 animate-pulse rounded-[24px]" />
+            <div className="ios-card h-44 animate-pulse rounded-[24px]" />
           </div>
         </main>
       </AppHeader>
@@ -28,22 +32,22 @@ export default function Result() {
   if (status === 'scoring') {
     return (
       <AppHeader>
-        <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-6 py-10">
-          <header className="border-b border-zinc-200 pb-6">
-            <p className="font-mono text-xs tracking-wider text-zinc-500 uppercase">
+        <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-5 py-10 sm:px-8">
+          <header className="border-b border-indigo-950/[0.06] pb-6">
+            <span className="inline-block rounded-full bg-[#EEF0FF] px-3 py-1 text-[11px] font-semibold tracking-wide text-[#4F46E5] uppercase">
               Mastery Scorecard
-            </p>
-            <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-950">
+            </span>
+            <h1 className="ios-display mt-2.5 text-[30px] font-bold text-[#1A1A2E]">
               {topic || 'Evaluating session'}
             </h1>
-            <p className="mt-1.5 text-sm text-zinc-600">
+            <p className="mt-1.5 text-[15px] text-[#6E6E73]">
               Scoring your explanation in the background. This page updates
               automatically.
             </p>
           </header>
           <div className="grid gap-5 sm:grid-cols-2">
-            <div className="h-44 animate-pulse rounded-xl border border-zinc-200 bg-[#fbfbfa]" />
-            <div className="h-44 animate-pulse rounded-xl border border-zinc-200 bg-[#fbfbfa]" />
+            <div className="ios-card h-44 animate-pulse rounded-[24px]" />
+            <div className="ios-card h-44 animate-pulse rounded-[24px]" />
           </div>
         </main>
       </AppHeader>
@@ -53,15 +57,15 @@ export default function Result() {
   if (status === 'failed') {
     return (
       <AppHeader>
-        <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
+        <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-10 sm:px-8">
           <p
-            className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-[14px] text-rose-600"
             role="alert"
           >
             Scoring failed. Please try another session.
           </p>
           <Link
-            className="text-sm font-medium text-zinc-900 underline"
+            className="text-[14px] font-semibold text-[#4F46E5] hover:underline"
             to="/history"
           >
             Back to history
@@ -74,15 +78,15 @@ export default function Result() {
   if (error) {
     return (
       <AppHeader>
-        <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
+        <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-10 sm:px-8">
           <p
-            className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-[14px] text-rose-600"
             role="alert"
           >
             {error}
           </p>
           <Link
-            className="text-sm font-medium text-zinc-900 underline"
+            className="text-[14px] font-semibold text-[#4F46E5] hover:underline"
             to="/history"
           >
             Back to history
@@ -129,104 +133,152 @@ export default function Result() {
 
   return (
     <AppHeader>
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-7 px-6 py-10">
-        <header className="flex flex-col justify-between gap-5 border-b border-zinc-200 pb-6 sm:flex-row sm:items-center">
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-7 px-5 py-10 sm:px-8">
+        <motion.header
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={settleSpring}
+          className="flex flex-col justify-between gap-5 border-b border-indigo-950/[0.06] pb-6 sm:flex-row sm:items-center"
+        >
           <div>
-            <p className="font-mono text-xs tracking-wider text-zinc-500 uppercase">
-              Mastery Scorecard
-            </p>
-            <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-950">
+            <span className="inline-block rounded-full bg-[#EEF0FF] px-3 py-1 text-[11px] font-semibold tracking-wide text-[#4F46E5] uppercase">
+              Report Card
+            </span>
+            <h1 className="ios-display mt-2.5 text-[30px] font-bold text-[#1A1A2E] sm:text-[36px]">
               {topic}
             </h1>
-            <p className="mt-1 text-sm text-zinc-600">
-              Clarity evaluation and blind spots surfaced during your lesson.
+            <p className="mt-1.5 text-[15px] text-[#6E6E73]">
+              Here’s what you nailed and where the bot caught you bluffing.
             </p>
           </div>
           {result && (
-            <div
-              className="min-w-[10rem] rounded-xl border border-zinc-200 bg-[#fbfbfa] px-5 py-3.5"
-              aria-label="Session score"
-            >
-              <div className="flex items-baseline justify-between gap-4">
-                <span className="font-mono text-[11px] tracking-wider text-zinc-500 uppercase">
+            <div className="flex items-center gap-4">
+              <img
+                src={
+                  result.score >= 7
+                    ? '/assets/bot-trophy.png'
+                    : '/assets/bot-reading.png'
+                }
+                alt=""
+                className="hidden h-24 w-24 shrink-0 object-contain drop-shadow-[0_10px_20px_rgba(79,70,229,0.18)] sm:block"
+              />
+              <div
+                className="ios-card min-w-[11rem] rounded-[22px] px-5 py-4"
+                aria-label="Session score"
+              >
+                <p className="text-[11px] font-semibold tracking-wide text-[#6E6E73] uppercase">
                   Score
-                </span>
-                <strong className="font-mono text-2xl font-semibold text-zinc-950 tabular-nums">
-                  {result.score} / 10
+                </p>
+                <strong className="mt-0.5 block text-[28px] font-bold tracking-tight text-[#1A1A2E] tabular-nums">
+                  {result.score}{' '}
+                  <span className="text-[15px] font-medium text-[#8E8EA0]">
+                    / 10
+                  </span>
                 </strong>
-              </div>
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-sm bg-zinc-200">
-                <div
-                  className="h-full rounded-sm bg-zinc-950 transition-all duration-200"
-                  style={{ width: `${scorePct}%` }}
-                />
+                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#EEF0FF]">
+                  <motion.div
+                    className="h-full rounded-full bg-[#4F46E5]"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${scorePct}%` }}
+                    transition={{ type: 'spring', bounce: 0, duration: 0.55 }}
+                  />
+                </div>
               </div>
             </div>
           )}
-        </header>
+        </motion.header>
 
         {!result ? (
-          <p className="text-sm text-zinc-600">
+          <p className="text-[15px] text-[#6E6E73]">
             End this session from the chat to see its score.
           </p>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2">
-            <section className="rounded-xl border border-zinc-200 bg-[#fbfbfa] p-5">
-              <h2 className="mb-3 text-base font-semibold text-zinc-950">
-                What you taught well
-              </h2>
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ ...settleSpring, delay: 0.05 }}
+            className="grid gap-5 sm:grid-cols-2"
+          >
+            <section className="ios-card rounded-[24px] p-6">
+              <div className="mb-3.5 flex items-center gap-2.5">
+                <img
+                  src="/assets/icon-check.png"
+                  alt=""
+                  className="h-8 w-8 shrink-0 rounded-xl object-contain"
+                />
+                <h2 className="text-[16px] font-semibold text-[#1A1A2E]">
+                  Stuff you nailed
+                </h2>
+              </div>
               {result.strong.length === 0 ? (
-                <p className="text-sm text-zinc-500">No strengths recorded.</p>
+                <p className="text-[14px] text-[#8E8EA0]">
+                  Oof, nothing recorded here yet.
+                </p>
               ) : (
-                <ul className="grid list-disc gap-2 pl-5 text-sm text-zinc-700">
+                <ul className="grid list-disc gap-2.5 pl-5 text-[14px] leading-relaxed text-[#4B5563]">
                   {result.strong.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
               )}
             </section>
-            <section className="rounded-xl border border-zinc-200 bg-[#fbfbfa] p-5">
-              <h2 className="mb-3 text-base font-semibold text-zinc-950">
-                Blind spots to revisit
-              </h2>
+            <section className="ios-card rounded-[24px] p-6">
+              <div className="mb-3.5 flex items-center gap-2.5">
+                <img
+                  src="/assets/icon-bulb.png"
+                  alt=""
+                  className="h-8 w-8 shrink-0 rounded-xl object-contain"
+                />
+                <h2 className="text-[16px] font-semibold text-[#1A1A2E]">
+                  Where you got fuzzy
+                </h2>
+              </div>
               {result.gaps.length === 0 ? (
-                <p className="text-sm text-zinc-500">No gaps recorded.</p>
+                <p className="text-[14px] text-[#8E8EA0]">
+                  Zero gaps! Show-off.
+                </p>
               ) : (
-                <ul className="grid list-disc gap-2 pl-5 text-sm text-zinc-700">
+                <ul className="grid list-disc gap-2.5 pl-5 text-[14px] leading-relaxed text-[#4B5563]">
                   {result.gaps.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
               )}
             </section>
-          </div>
+          </motion.div>
         )}
 
         {restartError && (
           <p
-            className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700"
+            className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-[14px] text-rose-600"
             role="alert"
           >
             {restartError}
           </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-4 border-t border-zinc-200 pt-5">
+        <div className="flex flex-wrap items-center gap-3.5 pt-2">
           {topic && (
             <button
               type="button"
               disabled={restarting}
               onClick={teachAgain}
-              className="rounded-lg bg-zinc-950 px-4 py-2 text-sm font-medium text-zinc-50 transition-colors duration-150 hover:bg-zinc-800 disabled:opacity-40"
+              className="indigo-btn ios-pressable inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-[14px] font-semibold text-white transition-opacity hover:opacity-95 disabled:opacity-40"
             >
-              {restarting ? 'Starting...' : 'Teach this topic again'}
+              <RotateCcw className="h-4 w-4" strokeWidth={2.1} />
+              <span>{restarting ? 'Warming up...' : 'Run it back'}</span>
             </button>
           )}
           <Link
-            className="text-sm font-medium text-zinc-700 underline underline-offset-4 hover:text-zinc-950"
+            className="ios-pressable inline-flex items-center gap-2 rounded-full border border-indigo-950/10 bg-white px-5 py-2.5 text-[14px] font-medium text-[#1A1A2E] transition-colors hover:bg-[#F4F5FF]"
             to="/history"
           >
-            Back to session history
+            <img
+              src="/assets/icon-clock.png"
+              alt=""
+              className="h-4.5 w-4.5 rounded object-contain"
+            />
+            <span>All receipts</span>
           </Link>
         </div>
       </main>

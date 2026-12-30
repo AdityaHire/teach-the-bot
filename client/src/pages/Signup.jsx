@@ -1,13 +1,12 @@
 import { Link, Navigate } from 'react-router-dom'
 import AuthForm from '../components/AuthForm.jsx'
-import SiteFooter from '../components/SiteFooter.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 
 export default function Signup() {
   const { user, loading, signup } = useAuth()
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f7f7f5] px-6 text-sm text-zinc-500">
+      <main className="app-canvas-bg flex min-h-screen items-center justify-center px-6 text-sm text-[#6E6E73]">
         Checking your session...
       </main>
     )
@@ -15,31 +14,41 @@ export default function Signup() {
   if (user) return <Navigate to="/" replace />
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f7f7f5]">
-      <main className="grid flex-1 lg:grid-cols-2">
-        <section className="hidden flex-col justify-between border-r border-zinc-200 bg-[#f2f2ef] p-12 lg:flex">
-          <p className="font-mono text-xs tracking-wider text-zinc-500 uppercase">
-            Teach the Bot
-          </p>
-          <div className="max-w-md">
-            <h1 className="text-3xl font-semibold tracking-tight text-zinc-950">
-              Build real understanding through active recall.
+    <main className="app-canvas-bg flex min-h-screen items-center justify-center p-5 sm:p-8 lg:p-12">
+      <div className="ios-card grid w-full max-w-5xl overflow-hidden rounded-[32px] lg:min-h-[600px] lg:grid-cols-2">
+        {/* Left Welcome Pane */}
+        <section className="flex flex-col justify-between bg-gradient-to-br from-[#EEF0FF] via-[#E5E7FF] to-[#DDD6FE]/60 p-8 sm:p-12 lg:p-14">
+          <div className="flex items-center gap-2.5 text-[16px] font-bold tracking-tight text-[#4F46E5]">
+            <img src="/favicon.svg" alt="" className="h-8 w-8 rounded-lg" />
+            <span>Teach the Bot</span>
+          </div>
+
+          <div className="my-auto flex flex-col items-center py-6 text-center">
+            <img
+              src="/assets/bot-celebrate.png"
+              alt=""
+              className="mb-6 h-40 w-40 object-contain drop-shadow-[0_18px_32px_rgba(79,70,229,0.22)] sm:h-48 sm:w-48"
+            />
+            <h1 className="ios-display text-[30px] font-bold text-[#1A1A2E] sm:text-[36px]">
+              Join the chaos
             </h1>
-            <p className="mt-3 text-sm leading-relaxed text-zinc-600">
-              Create an account to save practice sessions, track topic scores,
-              and revisit past gaps automatically.
+            <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-[#6E6E73]">
+              Make an account so we can save your big-brain moments and roast
+              your blind spots later.
             </p>
           </div>
-          <p className="text-xs text-zinc-500">Active recall practice</p>
+
+          <span />
         </section>
 
-        <section className="flex flex-col justify-center px-6 py-12 sm:px-12">
-          <div className="mx-auto w-full max-w-sm rounded-xl border border-zinc-200 bg-[#fbfbfa] p-7">
+        {/* Right Form Pane */}
+        <section className="flex flex-col justify-center bg-white p-8 sm:p-12 lg:p-14">
+          <div className="mx-auto w-full max-w-md">
             <AuthForm label="Sign up" onSubmit={signup} />
-            <p className="mt-5 text-sm text-zinc-600">
+            <p className="mt-6 text-center text-[14px] text-[#6E6E73]">
               Already have an account?{' '}
               <Link
-                className="font-medium text-zinc-950 underline underline-offset-4 hover:text-zinc-700"
+                className="font-semibold text-[#4F46E5] hover:underline"
                 to="/login"
               >
                 Log in
@@ -47,8 +56,7 @@ export default function Signup() {
             </p>
           </div>
         </section>
-      </main>
-      <SiteFooter />
-    </div>
+      </div>
+    </main>
   )
 }

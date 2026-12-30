@@ -15,7 +15,7 @@ function App() {
   return (
     <MotionConfig reducedMotion="user">
       <AuthProvider>
-        <div className="min-h-screen w-full bg-[#f7f7f5] text-[#111113]">
+        <div className="min-h-screen w-full bg-[#F4F5FF] text-[#1A1A2E]">
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />

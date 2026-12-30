@@ -1,3 +1,4 @@
+import { Lock, Mail } from 'lucide-react'
 import { useState } from 'react'
 
 export default function AuthForm({ label, onSubmit }) {
@@ -24,57 +25,57 @@ export default function AuthForm({ label, onSubmit }) {
 
   return (
     <form className="grid gap-4" onSubmit={handleSubmit}>
-      <h2 className="text-2xl font-semibold tracking-tight text-zinc-950">
+      <h2 className="ios-title text-[24px] font-bold text-[#1A1A2E]">
         {label}
       </h2>
       <div className="grid gap-1.5">
-        <label
-          className="font-mono text-xs tracking-wider text-zinc-500 uppercase"
-          htmlFor="auth-email"
-        >
+        <label className="sr-only" htmlFor="auth-email">
           Email
         </label>
-        <input
-          id="auth-email"
-          className="w-full rounded-lg border border-zinc-200 bg-[#f7f7f5] px-3.5 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none"
-          type="email"
-          autoComplete="email"
-          placeholder="you@example.com"
-          required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
+        <div className="flex items-center gap-2.5 rounded-2xl border border-indigo-950/10 bg-[#F6F7FF] px-3.5 py-2.5 focus-within:border-[#4F46E5]/50 focus-within:bg-white">
+          <Mail className="h-4 w-4 shrink-0 text-[#8E8EA0]" strokeWidth={2} />
+          <input
+            id="auth-email"
+            className="w-full bg-transparent text-[14px] text-[#1A1A2E] placeholder:text-[#8E8EA0] focus:outline-none"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+        </div>
       </div>
       <div className="grid gap-1.5">
-        <label
-          className="font-mono text-xs tracking-wider text-zinc-500 uppercase"
-          htmlFor="auth-password"
-        >
+        <label className="sr-only" htmlFor="auth-password">
           Password
         </label>
-        <input
-          id="auth-password"
-          className="w-full rounded-lg border border-zinc-200 bg-[#f7f7f5] px-3.5 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none"
-          type="password"
-          autoComplete={
-            label === 'Log in' ? 'current-password' : 'new-password'
-          }
-          placeholder="Password"
-          required
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
+        <div className="flex items-center gap-2.5 rounded-2xl border border-indigo-950/10 bg-[#F6F7FF] px-3.5 py-2.5 focus-within:border-[#4F46E5]/50 focus-within:bg-white">
+          <Lock className="h-4 w-4 shrink-0 text-[#8E8EA0]" strokeWidth={2} />
+          <input
+            id="auth-password"
+            className="w-full bg-transparent text-[14px] text-[#1A1A2E] placeholder:text-[#8E8EA0] focus:outline-none"
+            type="password"
+            autoComplete={
+              label === 'Log in' ? 'current-password' : 'new-password'
+            }
+            placeholder="Password"
+            required
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+        </div>
       </div>
       {error && (
         <p
-          className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-sm text-red-700"
+          className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[13px] text-rose-600"
           role="alert"
         >
           {error}
         </p>
       )}
       <button
-        className="mt-1 inline-flex h-10 w-full items-center justify-center rounded-lg bg-zinc-950 px-4 text-sm font-medium text-zinc-50 transition-colors duration-150 hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50"
+        className="indigo-btn ios-pressable mt-1 inline-flex h-11 w-full items-center justify-center rounded-full px-4 text-[15px] font-semibold text-white transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
         type="submit"
         disabled={busy}
       >

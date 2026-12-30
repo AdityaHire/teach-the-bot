@@ -1,9 +1,13 @@
+import { motion } from 'framer-motion'
+import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import AppHeader from '../components/AppHeader.jsx'
 import TopicProgress from '../components/TopicProgress.jsx'
 import useFetch from '../hooks/useFetch.js'
 import { request } from '../lib/request.js'
+
+const settleSpring = { type: 'spring', bounce: 0, duration: 0.35 }
 
 export default function History() {
   const [page, setPage] = useState(1)
@@ -63,11 +67,11 @@ export default function History() {
   if (loading) {
     return (
       <AppHeader>
-        <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-6 py-10">
-          <div className="h-8 w-48 animate-pulse rounded-lg bg-zinc-200" />
-          <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
-            <div className="h-44 animate-pulse rounded-xl border border-zinc-200 bg-[#fbfbfa]" />
-            <div className="h-64 animate-pulse rounded-xl border border-zinc-200 bg-[#fbfbfa]" />
+        <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-5 py-10 sm:px-8">
+          <div className="h-9 w-48 animate-pulse rounded-xl bg-indigo-950/10" />
+          <div className="grid gap-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
+            <div className="ios-card h-64 animate-pulse rounded-[24px]" />
+            <div className="ios-card h-64 animate-pulse rounded-[24px]" />
           </div>
         </main>
       </AppHeader>
@@ -76,9 +80,9 @@ export default function History() {
   if (error) {
     return (
       <AppHeader>
-        <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
+        <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-10 sm:px-8">
           <p
-            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-[14px] text-rose-600"
             role="alert"
           >
             {error}
@@ -90,9 +94,9 @@ export default function History() {
   if (!data || !Array.isArray(data.sessions)) {
     return (
       <AppHeader>
-        <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
+        <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-10 sm:px-8">
           <p
-            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-[14px] text-rose-600"
             role="alert"
           >
             The server returned invalid session history.
@@ -104,46 +108,62 @@ export default function History() {
 
   return (
     <AppHeader>
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-6 py-10">
-        <header>
-          <p className="font-mono text-xs tracking-wider text-zinc-500 uppercase">
-            Progress
-          </p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-950">
-            Session history
-          </h1>
-          <p className="mt-1.5 text-sm text-zinc-600">
-            Review past sessions and track your average score by topic.
-          </p>
-        </header>
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-5 py-8 sm:px-8 md:h-dvh md:min-h-0 md:overflow-hidden">
+        <motion.header
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={settleSpring}
+          className="flex shrink-0 items-center justify-between gap-4"
+        >
+          <div className="flex items-center gap-3.5">
+            <img
+              src="/assets/icon-clock.png"
+              alt=""
+              className="h-11 w-11 shrink-0 rounded-2xl object-contain"
+            />
+            <div>
+              <h1 className="ios-display text-[28px] font-bold text-[#1A1A2E] sm:text-[32px]">
+                The receipts
+              </h1>
+              <p className="mt-0.5 text-[14px] text-[#6E6E73]">
+                All your past teaching flexes and scorecards in one place.
+              </p>
+            </div>
+          </div>
+          <img
+            src="/assets/illus-chart.png"
+            alt=""
+            className="hidden h-16 w-20 object-contain sm:block"
+          />
+        </motion.header>
 
-        <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <div className="grid min-h-0 flex-1 items-start gap-6 lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-stretch">
           <TopicProgress key={refreshKey} />
 
           <section
-            className="rounded-xl border border-zinc-200 bg-[#fbfbfa] p-5"
+            className="ios-card flex min-h-0 flex-col rounded-[24px] p-5 sm:p-6"
             aria-labelledby="history-title"
           >
-            <div className="mb-4 flex items-center justify-between gap-4">
+            <div className="mb-4 flex shrink-0 items-center justify-between gap-4">
               <h2
                 id="history-title"
-                className="text-base font-semibold text-zinc-950"
+                className="text-[16px] font-semibold tracking-tight text-[#1A1A2E]"
               >
-                Past sessions
+                Past lessons
               </h2>
               {data.sessions.length > 0 &&
                 (confirmClear ? (
                   <div className="flex items-center gap-2">
                     <button
-                      className="rounded-lg border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-100 disabled:opacity-50"
+                      className="ios-pressable rounded-full bg-rose-600 px-3.5 py-1.5 text-[12px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
                       type="button"
                       disabled={clearingAll}
                       onClick={clearAllHistory}
                     >
-                      {clearingAll ? 'Deleting...' : 'Confirm delete all'}
+                      {clearingAll ? 'Deleting...' : 'Confirm delete'}
                     </button>
                     <button
-                      className="rounded-lg border border-zinc-200 bg-[#f7f7f5] px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-[#ededeb]"
+                      className="ios-pressable rounded-full bg-[#F4F5FF] px-3.5 py-1.5 text-[12px] font-medium text-[#1A1A2E] transition-colors hover:bg-[#EEF0FF]"
                       type="button"
                       disabled={clearingAll}
                       onClick={() => setConfirmClear(false)}
@@ -153,18 +173,18 @@ export default function History() {
                   </div>
                 ) : (
                   <button
-                    className="rounded-lg border border-zinc-200 bg-[#f7f7f5] px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-red-300 hover:text-red-700"
+                    className="ios-pressable rounded-full bg-rose-50 px-3.5 py-1.5 text-[12px] font-medium text-rose-600 transition-colors hover:bg-rose-100"
                     type="button"
                     onClick={() => setConfirmClear(true)}
                   >
-                    Delete history
+                    Nuke all
                   </button>
                 ))}
             </div>
 
             {actionError && (
               <p
-                className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-sm text-red-700"
+                className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-[13px] text-rose-600"
                 role="alert"
               >
                 {actionError}
@@ -172,48 +192,86 @@ export default function History() {
             )}
 
             {data.sessions.length === 0 ? (
-              <p className="py-4 text-sm text-zinc-500">No sessions yet.</p>
+              <p className="py-8 text-center text-[14px] text-[#6E6E73]">
+                Empty! Go teach the bot something.
+              </p>
             ) : (
-              <ul className="grid gap-2">
-                {data.sessions.map((session) => (
-                  <li className="flex items-stretch gap-2" key={session._id}>
-                    <Link
-                      className="flex min-w-0 flex-1 items-center justify-between gap-4 rounded-lg border border-zinc-200 bg-[#f7f7f5] px-4 py-3 text-sm font-medium text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-[#ededeb]"
-                      to={`/result/${session._id}`}
+              <ul className="no-scrollbar grid min-h-0 flex-1 content-start gap-2.5 overflow-y-auto">
+                {data.sessions.map((session) => {
+                  const score = session.result?.score
+                  const hasScore = typeof score === 'number'
+                  const badgeStyle = !hasScore
+                    ? 'bg-[#F4F5FF] text-[#6E6E73]'
+                    : score >= 7
+                      ? 'bg-[#DCFCE7] text-[#15803D]'
+                      : 'bg-[#FEF3C7] text-[#B45309]'
+
+                  return (
+                    <li
+                      className="flex items-center gap-2 rounded-2xl border border-indigo-950/[0.06] bg-[#F8F9FF] p-1.5 transition-colors hover:bg-[#F2F4FF]"
+                      key={session._id}
                     >
-                      <span className="truncate">{session.topic}</span>
-                      <span className="shrink-0 font-mono text-xs text-zinc-500 tabular-nums">
-                        {typeof session.result?.score === 'number'
-                          ? `${session.result.score} / 10`
-                          : 'Not scored'}
-                      </span>
-                    </Link>
-                    <button
-                      className="rounded-lg border border-zinc-200 bg-[#f7f7f5] px-3 text-xs font-medium text-zinc-600 transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
-                      type="button"
-                      aria-label={`Delete ${session.topic} session`}
-                      disabled={Boolean(deletingId) || clearingAll}
-                      onClick={() => deleteSession(session._id)}
-                    >
-                      {deletingId === session._id ? '...' : 'Delete'}
-                    </button>
-                  </li>
-                ))}
+                      <Link
+                        className="ios-pressable flex min-w-0 flex-1 items-center justify-between gap-3 px-2.5 py-2"
+                        to={`/result/${session._id}`}
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <img
+                            src="/assets/icon-book.png"
+                            alt=""
+                            className="h-9 w-9 shrink-0 rounded-xl object-contain"
+                          />
+                          <div className="min-w-0">
+                            <p className="truncate text-[14px] font-semibold text-[#1A1A2E]">
+                              {session.topic}
+                            </p>
+                            {session.createdAt && (
+                              <p className="mt-0.5 text-[11px] text-[#8E8EA0]">
+                                {new Date(session.createdAt).toLocaleDateString(
+                                  undefined,
+                                  {
+                                    month: 'short',
+                                    day: 'numeric',
+                                    year: 'numeric',
+                                  },
+                                )}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        <span
+                          className={`shrink-0 rounded-full px-3 py-1 text-[12px] font-semibold tabular-nums ${badgeStyle}`}
+                        >
+                          {hasScore ? `${score} / 10` : 'Not scored'}
+                        </span>
+                      </Link>
+                      <button
+                        className="ios-pressable mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#8E8EA0] transition-colors hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40"
+                        type="button"
+                        aria-label={`Delete ${session.topic} session`}
+                        disabled={Boolean(deletingId) || clearingAll}
+                        onClick={() => deleteSession(session._id)}
+                      >
+                        <Trash2 className="h-4 w-4" strokeWidth={1.9} />
+                      </button>
+                    </li>
+                  )
+                })}
               </ul>
             )}
 
-            <div className="mt-5 flex items-center justify-between border-t border-zinc-200 pt-4 font-mono text-xs text-zinc-500 tabular-nums">
+            <div className="mt-5 flex shrink-0 items-center justify-between border-t border-indigo-950/[0.06] pt-4 text-[13px] text-[#6E6E73] tabular-nums">
               <button
-                className="rounded-lg border border-zinc-200 bg-[#f7f7f5] px-3 py-1.5 text-zinc-800 transition-colors hover:bg-[#ededeb] disabled:cursor-not-allowed disabled:opacity-40"
+                className="ios-pressable rounded-full bg-[#F4F5FF] px-4 py-1.5 font-medium text-[#1A1A2E] transition-colors hover:bg-[#EEF0FF] disabled:cursor-not-allowed disabled:opacity-35"
                 type="button"
                 disabled={page === 1}
                 onClick={() => setPage(page - 1)}
               >
                 Previous
               </button>
-              <span>Page {page}</span>
+              <span className="font-medium">Page {page}</span>
               <button
-                className="rounded-lg border border-zinc-200 bg-[#f7f7f5] px-3 py-1.5 text-zinc-800 transition-colors hover:bg-[#ededeb] disabled:cursor-not-allowed disabled:opacity-40"
+                className="ios-pressable rounded-full bg-[#F4F5FF] px-4 py-1.5 font-medium text-[#1A1A2E] transition-colors hover:bg-[#EEF0FF] disabled:cursor-not-allowed disabled:opacity-35"
                 type="button"
                 disabled={!data.hasMore}
                 onClick={() => setPage(page + 1)}
